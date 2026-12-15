@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ресторан «Омут» - Панель управления</title>
+<style>
+:root {
+  --bg-color: #121212;
+  --card-bg: #1e1e1e;
+  --text-main: #ffffff;
+  --text-muted: #888888;
+  --accent-turquoise: #00d2a0;
+  --accent-orange: #ff9800;
+  --accent-blue: #2196f3;
+  --danger-red: #f44336;
+  --warning-yellow: #f1c40f;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+body { background-color: var(--bg-color); color: var(--text-main); padding: 15px; line-height: 1.5; }
+.container { max-width: 800px; margin: 0 auto; }
+
+header { margin-bottom: 24px; }
+.header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; gap: 10px; }
+h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
+.subtitle { color: var(--text-muted); font-size: 0.9rem; }
+.btn-csv { background: var(--accent-turquoise); color: #000; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+
+.tabs { display: flex; gap: 0; border-radius: 8px; overflow: hidden; width: fit-content; }
+.tab { background: var(--card-bg); border: 1px solid #333; color: var(--text-muted); padding: 8px 20px; cursor: pointer; font-size: 0.95rem; }
+.tab.active { background: var(--text-main); color: #000; font-weight: 600; border-color: var(--text-main); }
+
+.section { background: var(--card-bg); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.section-title { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; font-weight: 600; }
+
+.kpi-grid { display: flex; flex-direction: column; gap: 15px; }
+.kpi-card { border-bottom: 1px solid #333; padding-bottom: 15px; }
+.kpi-card:last-child { border-bottom: none; padding-bottom: 0; }
+.kpi-label { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 4px; }
+.kpi-value { font-size: 1.8rem; font-weight: 700; }
+.kpi-change { color: var(--accent-turquoise); font-size: 0.85rem; margin-top: 4px; }
+
+.chart-wrapper { position: relative; height: 220px; margin-top: 20px; }
+.chart-y-axis { position: absolute; left: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; color: var(--text-muted); font-size: 0.7rem; width: 30px; }
+.chart-container { margin-left: 35px; height: 100%; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid #333; padding-bottom: 5px; }
+.bar-wrapper { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; position: relative; cursor: pointer; }
+.bar { background: var(--accent-turquoise); border-radius: 2px; transition: height 0.3s, background 0.2s; width: 100%; }
+.bar:hover { background: #00b589; }
+.chart-x-axis { margin-left: 35px; display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.7rem; margin-top: 8px; }
+
+.menu-switch { display: flex; gap: 8px; margin-bottom: 15px; }
+.menu-btn { flex: 1; background: #2a2a2a; border: 1px solid #333; color: var(--text-muted); padding: 10px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 600; }
+.menu-btn.active { background: var(--accent-turquoise); color: #000; border-color: var(--accent-turquoise); }
+.menu-summary { display: flex; justify-content: space-between; background: #161616; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 0.9rem; }
+.menu-summary span:first-child { color: var(--text-muted); }
+.search-input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #333; background: #161616; color: #fff; font-size: 0.9rem; margin-bottom: 12px; }
+.category-card { background: #2a2a2a; border-radius: 8px; margin-bottom: 8px; overflow: hidden; }.category-header { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+.category-header:hover { background: #333; }
+.category-right { display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 0.85rem; color: var(--text-muted); }
+.margin-pill { font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+.margin-pill.good { background: rgba(0, 210, 160, 0.15); color: var(--accent-turquoise); }
+.margin-pill.mid { background: rgba(241, 196, 15, 0.15); color: var(--warning-yellow); }
+.margin-pill.bad { background: rgba(244, 67, 54, 0.15); color: var(--danger-red); }
+.dish-list { display: none; border-top: 1px solid #333; }
+.dish-list.active { display: block; }
+.dish-row { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; padding: 8px 14px; font-size: 0.85rem; border-bottom: 1px solid #333; align-items: center; }
+.dish-row:last-child { border-bottom: none; }
+.dish-name { color: #eee; }
+.dish-meta { color: var(--text-muted); white-space: nowrap; }
+.dish-margin { font-weight: 700; white-space: nowrap; }
+.dish-margin.good { color: var(--accent-turquoise); }
+.dish-margin.mid { color: var(--warning-yellow); }
+.dish-margin.bad { color: var(--danger-red); }
+
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; color: var(--text-muted); font-weight: normal; font-size: 0.85rem; padding-bottom: 12px; border-bottom: 1px solid #333; }
+td { padding: 12px 0; border-bottom: 1px solid #2a2a2a; font-size: 0.95rem; }
+tr:last-child td { border-bottom: none; }
+.text-right { text-align: right; }
+.order-row { cursor: pointer; }
+.order-row:hover { background: rgba(255,255,255,0.03); }
+
+.hall-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.table-box { aspect-ratio: 1/1; border: 1px solid #333; border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 1.1rem; font-weight: 600; cursor: pointer; }
+.table-box.free { color: var(--text-muted); }
+.table-box.occupied { border-color: var(--accent-orange); color: var(--accent-orange); }
+.table-box.reserved { border-color: var(--accent-blue); color: var(--accent-blue); }
+.table-guests { font-size: 0.7rem; font-weight: normal; margin-top: 4px; }
+
+.ai-block { background: linear-gradient(135deg, rgba(0, 210, 160, 0.1) 0%, rgba(30, 30, 30, 1) 100%); border: 1px solid var(--accent-turquoise); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.ai-title { color: var(--accent-turquoise); font-weight: 600; margin-bottom: 10px; }
+.weather-info { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px; }
+.review { background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+.review-stars { color: var(--accent-turquoise); font-size: 0.8rem; margin-bottom: 4px; }
+.review-text { font-size: 0.9rem; }
+
+.expense-status { font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+.expense-status.approved { background: rgba(0, 210, 160, 0.15); color: var(--accent-turquoise); }
+.expense-status.pending { background: rgba(241, 196, 15, 0.15); color: var(--warning-yellow); }
+.expense-status.rejected { background: rgba(244, 67, 54, 0.15); color: var(--danger-red); }
+
+.hidden { display: none; }
+.loading { text-align: center; color: var(--text-muted); margin-top: 50px; }
+
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+.modal-content { background: var(--card-bg); width: 90%; max-width: 420px; padding: 20px; border-radius: 12px; border: 1px solid var(--accent-turquoise); position: relative; max-height: 85vh; overflow-y: auto; }.close-btn { position: absolute; top: 10px; right: 15px; background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+.modal-title { font-size: 1.2rem; color: var(--accent-turquoise); margin-bottom: 15px; font-weight: bold; }
+.modal-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.95rem; }
+.modal-row span:first-child { color: var(--text-muted); }
+.modal-row span:last-child { font-weight: 600; }
+.order-item { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; padding: 8px 0; border-bottom: 1px solid #2a2a2a; font-size: 0.9rem; }
+.order-item:last-child { border-bottom: none; }
+.order-item-name { color: #eee; }
+.order-item-qty { color: var(--text-muted); white-space: nowrap; }
+.order-item-sum { font-weight: 600; white-space: nowrap; }
+.order-total { margin-top: 12px; padding-top: 12px; border-top: 1px solid #333; display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="loading" class="loading">Загрузка данных...</div>
+
+  <div id="content" class="hidden">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1>Ресторан «Омут»</h1>
+          <div class="subtitle" id="date-text">Панель управления • Загрузка...</div>
+        </div>
+        <button class="btn-csv" onclick="downloadCSV()">Скачать отчёт (CSV)</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" onclick="changePeriod('today', this)">Сегодня</button>
+        <button class="tab" onclick="changePeriod('week', this)">Неделя</button>
+        <button class="tab" onclick="changePeriod('month', this)">Месяц</button>
+      </div>
+    </header>
+
+    <section class="section">
+      <h2 class="section-title">Ключевые показатели</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Выручка</div><div class="kpi-value" id="kpi-revenue">0 ₽</div><div class="kpi-change" id="kpi-revenue-change">▲ 0%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Заказы (Чеки)</div><div class="kpi-value" id="kpi-checks">0</div><div class="kpi-change" id="kpi-checks-change">▲ 0%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Средний чек</div><div class="kpi-value" id="kpi-avg">0 ₽</div><div class="kpi-change" id="kpi-avg-change">▲ 0%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Гости</div><div class="kpi-value" id="kpi-guests">0</div><div class="kpi-change" id="kpi-guests-change">▲ 0%</div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Выручка по часам <span style="font-size:0.7rem; text-transform:none; color:#888;">(нажмите на столбик)</span></h2>
+      <div class="chart-wrapper">
+        <div class="chart-y-axis"><span id="y-max">40k</span><span id="y-mid">20k</span><span>0</span></div>
+        <div class="chart-container" id="chart-container"></div>
+      </div>
+      <div class="chart-x-axis"><span>10:00</span><span>14:00</span><span>18:00</span><span>22:00</span></div>
+    </section>
+
+    <section class="section" id="menu-section">
+      <h2 class="section-title">Меню и маржинальность</h2>
+      <div class="menu-switch">
+        <button class="menu-btn active" onclick="switchMenu('kitchen', this)">Кухня</button>
+        <button class="menu-btn" onclick="switchMenu('bar', this)">Бар</button>
+      </div>
+      <div class="menu-summary" id="menu-summary"></div>
+      <input type="text" class="search-input" id="menu-search" placeholder="Поиск блюда..." oninput="renderMenu(currentMenuType)">
+      <div id="menu-container"></div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Популярные блюда</h2>
+      <table>
+        <thead><tr><th>Блюдо</th><th class="text-right">Порции</th><th class="text-right">Выручка</th></tr></thead>
+        <tbody id="popular-container"></tbody>
+      </table>
+    </section><section class="section" id="hall-section">
+      <h2 class="section-title">Зал сейчас <span style="font-size:0.7rem; text-transform:none; color:#888;">(нажмите на стол)</span></h2>
+      <div style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px;" id="hall-status"></div>
+      <div class="hall-grid" id="hall-container"></div>
+    </section>
+
+    <section class="section" id="orders-section">
+      <h2 class="section-title">Последние заказы <span style="font-size:0.7rem; text-transform:none; color:#888;">(нажмите на заказ)</span></h2>
+      <table><thead><tr><th>№</th><th>Время</th><th>Стол</th><th class="text-right">Официант</th></tr></thead><tbody id="orders-container"></tbody></table>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Эффективность официантов</h2>
+      <table><thead><tr><th>Имя</th><th class="text-right">Выручка</th><th class="text-right">Чеки</th><th class="text-right">Ср. чек</th></tr></thead><tbody id="waiters-container"></tbody></table>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Расходы наличными</h2>
+      <div style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;" id="expenses-summary"></div>
+      <table>
+        <thead><tr><th>Категория</th><th>Тип</th><th class="text-right">Сумма</th><th>Статус</th></tr></thead>
+        <tbody id="expenses-container"></tbody>
+      </table>
+    </section>
+
+    <section class="ai-block">
+      <div class="ai-title">🤖 Совет директоров (ИИ)</div>
+      <div class="weather-info" id="weather-text">Загрузка погоды...</div>
+      <div id="ai-text" style="font-size: 0.95rem; white-space: pre-line;"></div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Отзывы с карт <span style="color: var(--accent-turquoise); float: right;" id="rating-text">★ 0.0</span></h2>
+      <div id="reviews-container"></div>
+    </section>
+  </div>
+</div>
+
+<div class="modal-overlay" id="hourModal">
+  <div class="modal-content">
+    <button class="close-btn" onclick="closeModal('hourModal')">×</button>
+    <div class="modal-title" id="modal-hour-title">Детали</div>
+    <div class="modal-row"><span>Выручка за час:</span> <span id="modal-revenue">0 ₽</span></div>
+    <div class="modal-row"><span>Количество чеков:</span> <span id="modal-checks">0</span></div>
+    <div class="modal-row"><span>Средний чек:</span> <span id="modal-avg">0 ₽</span></div>
+    <div class="modal-row" style="margin-top:15px; border-top:1px solid #333; padding-top:15px;"><span>Топ-блюдо часа:</span> <span id="modal-top-dish" style="color:var(--accent-turquoise);">—</span></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="orderModal">
+  <div class="modal-content">
+    <button class="close-btn" onclick="closeModal('orderModal')">×</button>
+    <div class="modal-title" id="order-title">Заказ</div>
+    <div class="modal-row"><span>Время:</span> <span id="order-time">—</span></div>
+    <div class="modal-row"><span>Стол:</span> <span id="order-table">—</span></div>
+    <div class="modal-row"><span>Официант:</span> <span id="order-waiter">—</span></div>
+    <div style="margin-top:15px; border-top:1px solid #333; padding-top:10px;">
+      <div style="color:var(--text-muted); font-size:0.85rem; margin-bottom:6px;">Состав заказа:</div>
+      <div id="order-items"></div>
+    </div>
+    <div class="order-total"><span>Итого:</span> <span id="order-total" style="color:var(--accent-turquoise);">0 ₽</span></div>
+  </div>
+</div>
+
+<script>
+var WEBHOOK_URL = 'https://179.252.208.226.sslip.io/webhook/omut-data';
+
+function pick(x, d) {
+  if (x === undefined) return d;
+  if (x === null) return d;
+  return x;
+}
+function nonEmpty(x, d) {
+  if (x === undefined) return d;
+  if (x === null) return d;
+  if (x === '') return d;
+  return x;
+}
+function toNum(x, d) {
+  if (x === undefined) return d;
+  if (x === null) return d;
+  if (x === '') return d;
+  var n = Number(x);
+  if (isNaN(n)) return d;
+  return n;
+}function formatMoney(num) {
+  var n = toNum(num, 0);
+  return new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
+}
+
+var MOCK_DATA = {
+  today: {
+    date: "Воскресенье, 15 Декабря",
+    kpi: { revenue: 261600, checks: 214, avg_check: 1222, guests: 386, rev_chg: 7.7, chk_chg: 6.5, avg_chg: 1.1, gst_chg: 4.0 },
+    hourly: { max: 40, data: [
+      { hour:'10:00', height:5, revenue:13080, checks:10, avg:1308, topDish:'Кофе' },
+      { hour:'11:00', height:10, revenue:26160, checks:15, avg:1744, topDish:'Сырники' },
+      { hour:'12:00', height:20, revenue:52320, checks:30, avg:1744, topDish:'Уха' },
+      { hour:'13:00', height:30, revenue:78480, checks:40, avg:1962, topDish:'Стейк лосося' },
+      { hour:'14:00', height:25, revenue:65400, checks:35, avg:1868, topDish:'Мидии' },
+      { hour:'15:00', height:15, revenue:39240, checks:20, avg:1962, topDish:'Дорадо' },
+      { hour:'16:00', height:12, revenue:31392, checks:18, avg:1744, topDish:'Чай' },
+      { hour:'17:00', height:18, revenue:47088, checks:25, avg:1883, topDish:'Устрицы' },
+      { hour:'18:00', height:28, revenue:73248, checks:38, avg:1927, topDish:'Стейк лосося' },
+      { hour:'19:00', height:35, revenue:91560, checks:45, avg:2034, topDish:'Устрицы' },
+      { hour:'20:00', height:40, revenue:104640, checks:50, avg:2092, topDish:'Стейк лосося' },
+      { hour:'21:00', height:32, revenue:83712, checks:40, avg:2092, topDish:'Вино' },
+      { hour:'22:00', height:15, revenue:39240, checks:20, avg:1962, topDish:'Десерт' }
+    ]},
+    menu: {
+      kitchen: [
+        { name:"Рыба и морепродукты", dishes:[
+          { name:"Стейк лосося", portions:35, revenue:52400, cost:15720, margin:70 },
+          { name:"Устрицы (6 шт)", portions:28, revenue:38000, cost:9500, margin:75 },
+          { name:"Дорадо на гриле", portions:22, revenue:24000, cost:10800, margin:55 },
+          { name:"Мидии в сливочном соусе", portions:41, revenue:12300, cost:7380, margin:40 }
+        ]},
+        { name:"Горячие блюда", dishes:[
+          { name:"Уха по-фински", portions:30, revenue:21000, cost:8400, margin:60 },
+          { name:"Стейк рибай", portions:13, revenue:32370, cost:19422, margin:40 }
+        ]},
+        { name:"Салаты", dishes:[
+          { name:"Салат с тунцом", portions:25, revenue:15000, cost:6000, margin:60 },
+          { name:"Цезарь с креветками", portions:30, revenue:21000, cost:10500, margin:50 }
+        ]},
+        { name:"Десерты", dishes:[
+          { name:"Тирамису", portions:27, revenue:11340, cost:4536, margin:60 },
+          { name:"Чизкейк", portions:20, revenue:8000, cost:3200, margin:60 }
+        ]}
+      ],
+      bar: [
+        { name:"Вино", dishes:[
+          { name:"Совиньон Блан", portions:18, revenue:27000, cost:7560, margin:72 },
+          { name:"Пино Гриджио", portions:12, revenue:18000, cost:5400, margin:70 }
+        ]},
+        { name:"Коктейли", dishes:[
+          { name:"Апероль шприц", portions:25, revenue:17500, cost:5250, margin:70 },
+          { name:"Негрони", portions:15, revenue:12000, cost:3600, margin:70 }
+        ]},
+        { name:"Крепкий алкоголь", dishes:[
+          { name:"Виски (50 мл)", portions:20, revenue:16000, cost:9600, margin:40 },
+          { name:"Джин (50 мл)", portions:18, revenue:12600, cost:6300, margin:50 }
+        ]},
+        { name:"Безалкогольные", dishes:[
+          { name:"Лимонад домашний", portions:51, revenue:14790, cost:1479, margin:90 },
+          { name:"Морс клюквенный", portions:40, revenue:10000, cost:2000, margin:80 }
+        ]}
+      ]
+    },
+    hall: { totalTables:16, occupied:6, guests:24, tables:[
+      {id:1,status:'occupied',guests:4},{id:2,status:'free',guests:0},{id:3,status:'occupied',guests:2},{id:4,status:'reserved',guests:0},
+      {id:5,status:'occupied',guests:3},{id:6,status:'free',guests:0},{id:7,status:'occupied',guests:5},{id:8,status:'free',guests:0},{id:9,status:'free',guests:0},{id:10,status:'reserved',guests:0},{id:11,status:'occupied',guests:6},{id:12,status:'free',guests:0},
+      {id:13,status:'free',guests:0},{id:14,status:'reserved',guests:0},{id:15,status:'free',guests:0},{id:16,status:'occupied',guests:4}
+    ]},
+    orders: [
+      { id:1284, time:"22:41", table:7, waiter:"Анна", items:[
+        {name:"Стейк лосося", qty:2, price:1490, sum:2980},
+        {name:"Совиньон Блан", qty:1, price:1500, sum:1500},
+        {name:"Тирамису", qty:1, price:420, sum:420}
+      ]},
+      { id:1283, time:"22:37", table:1, waiter:"Игорь", items:[
+        {name:"Устрицы (6 шт)", qty:1, price:1360, sum:1360},
+        {name:"Лимонад домашний", qty:2, price:290, sum:580},
+        {name:"Уха по-фински", qty:1, price:700, sum:700}
+      ]},
+      { id:1282, time:"22:30", table:11, waiter:"Анна", items:[
+        {name:"Стейк лосося", qty:1, price:1490, sum:1490},
+        {name:"Цезарь с креветками", qty:1, price:700, sum:700},
+        {name:"Апероль шприц", qty:2, price:700, sum:1400}
+      ]},
+      { id:1281, time:"22:24", table:3, waiter:"Мария", items:[
+        {name:"Дорадо на гриле", qty:1, price:1090, sum:1090},
+        {name:"Салат с тунцом", qty:1, price:600, sum:600}
+      ]},
+      { id:1280, time:"22:18", table:5, waiter:"Игорь", items:[
+        {name:"Мидии в сливочном соусе", qty:2, price:300, sum:600},
+        {name:"Пино Гриджио", qty:1, price:1500, sum:1500}
+      ]},
+      { id:1279, time:"22:05", table:16, waiter:"Мария", items:[
+        {name:"Стейк рибай", qty:1, price:2490, sum:2490},
+        {name:"Негрони", qty:1, price:800, sum:800}
+      ]}
+    ],
+    waiters: [
+      {name:"Анна",revenue:95000,checks:45,avg:2111},
+      {name:"Игорь",revenue:82000,checks:40,avg:2050},
+      {name:"Мария",revenue:64000,checks:35,avg:1828}
+    ],
+    expenses: [
+      {type:'Расход', category:'Цветы', amount:3500, status:'approved'},
+      {type:'Расход', category:'Такси', amount:800, status:'approved'},
+      {type:'Зарплата', category:'Аванс Иван', amount:20000, status:'approved'},
+      {type:'Инкассация', category:'Изъятие', amount:30000, status:'approved'}
+    ],
+    ai: "📊 Итог дня (Аналитик)\nВыручка 261 600 ₽, средний чек 1 222 ₽. Лучшая маржа — бар (напитки 90%).\n\n🍳 Кухня и бар (Шеф-повар)\nЛидер — Стейк лосося (35 порций). Мидии с маржой 40% — вынести в стоп или поднять цену.\n\n🌤 Внешние факторы (Маркетолог)\nНа улице -5°C, снег. Запустить акцию «Горячая уха + глинтвейн».\n\n🎯 План на сегодня (Управляющий)\n1. Официантам: Анна на вечер, допродавать лимонады (маржа 90%).\n2. Кухня: проверить остатки лосося, убрать Мидии из акций.\n3. Бар: запустить коктейль дня — Апероль шприц.",
+    weather: "Завтра: -5°C, снег, метель.",
+    rating: 4.8,
+    reviews: [
+      {text:"Официант Елизавета — супер! Очень красивая подача лосося.",stars:5},
+      {text:"Вкусно, но было холодно в зале.",stars:4}
+    ]
+  }
+};
+
+function scalePeriod(base, factor, label) {
+  var d = JSON.parse(JSON.stringify(base));
+  d.date = label;
+  var kpi = pick(d.kpi, {});
+  kpi.revenue = Math.round(toNum(kpi.revenue, 0) * factor);
+  kpi.checks = Math.round(toNum(kpi.checks, 0) * factor);
+  kpi.guests = Math.round(toNum(kpi.guests, 0) * factor);
+  if (kpi.checks > 0) kpi.avg_check = Math.round(kpi.revenue / kpi.checks);
+  else kpi.avg_check = 0;
+  d.kpi = kpi;
+
+  var hourly = pick(d.hourly, { max: 10, data: [] });
+  var arr = pick(hourly.data, []);
+  if (Array.isArray(arr)) {
+    var maxH = 0;
+    for (var i = 0; i < arr.length; i++) {
+      var h = arr[i];
+      h.revenue = Math.round(toNum(h.revenue, 0) * factor);
+      h.checks = Math.round(toNum(h.checks, 0) * factor);
+      if (h.checks > 0) h.avg = Math.round(h.revenue / h.checks);
+      else h.avg = 0;
+      h.height = Math.round(h.revenue / 1000);
+      if (h.height > maxH) maxH = h.height;
+    }
+    hourly.max = Math.ceil(maxH / 10) * 10;
+  }
+  d.hourly = hourly;
+
+  if (d.menu) {
+    var types = ['kitchen', 'bar'];for (var ti = 0; ti < types.length; ti++) {
+      var cats = d.menu[types[ti]];
+      if (Array.isArray(cats)) {
+        for (var ci = 0; ci < cats.length; ci++) {
+          var dishes = pick(cats[ci].dishes, []);
+          if (Array.isArray(dishes)) {
+            for (var di = 0; di < dishes.length; di++) {
+              var dish = dishes[di];
+              dish.portions = Math.round(toNum(dish.portions, 0) * factor);
+              dish.revenue = Math.round(toNum(dish.revenue, 0) * factor);
+              dish.cost = Math.round(toNum(dish.cost, 0) * factor);
+              if (dish.revenue > 0 && dish.cost > 0) dish.margin = Math.round((dish.revenue - dish.cost) / dish.revenue * 100);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  var waiters = pick(d.waiters, []);
+  if (Array.isArray(waiters)) {
+    for (var wi = 0; wi < waiters.length; wi++) {
+      var w = waiters[wi];
+      w.revenue = Math.round(toNum(w.revenue, 0) * factor);
+      w.checks = Math.round(toNum(w.checks, 0) * factor);
+      if (w.checks > 0) w.avg = Math.round(w.revenue / w.checks);
+      else w.avg = 0;
+    }
+  }
+
+  d.hall = null;
+  d.orders = null;
+  d.expenses = [];
+  return d;
+}
+
+MOCK_DATA.week = scalePeriod(MOCK_DATA.today, 7, "За последние 7 дней");
+MOCK_DATA.month = scalePeriod(MOCK_DATA.today, 30, "За текущий месяц");
+
+var currentData = MOCK_DATA.today;
+var currentMenuType = 'kitchen';
+var expandedCategories = { kitchen: 0, bar: 0 };
+
+function showDashboard() {
+  document.getElementById('loading').classList.add('hidden');
+  document.getElementById('content').classList.remove('hidden');
+  render(currentData);
+}
+
+function init() {
+  if (window.fetch) {
+    fetch(WEBHOOK_URL).then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function(remote) {
+      if (remote) {
+        if (remote.today) {
+          MOCK_DATA.today = remote.today;
+          if (remote.week) MOCK_DATA.week = remote.week;
+          else MOCK_DATA.week = scalePeriod(remote.today, 7, "За последние 7 дней");
+          if (remote.month) MOCK_DATA.month = remote.month;
+          else MOCK_DATA.month = scalePeriod(remote.today, 30, "За текущий месяц");
+        } else if (remote.kpi) {
+          MOCK_DATA.today = remote;
+          MOCK_DATA.week = scalePeriod(remote, 7, "За последние 7 дней");
+          MOCK_DATA.month = scalePeriod(remote, 30, "За текущий месяц");
+        }
+      }
+      currentData = MOCK_DATA.today;
+      showDashboard();
+    }).catch(function(e) {
+      console.warn('n8n недоступен, показываю тестовые данные:', e.message);
+      currentData = MOCK_DATA.today;
+      showDashboard();
+    });
+  } else {
+    currentData = MOCK_DATA.today;
+    showDashboard();
+  }
+}
+
+function render(data) {
+  document.getElementById('date-text').innerText = "Панель управления • " + nonEmpty(data.date, 'Сегодня');
+
+  var kpi = pick(data.kpi, {});
+  document.getElementById('kpi-revenue').innerText = formatMoney(kpi.revenue);
+  document.getElementById('kpi-revenue-change').innerText = "▲ " + toNum(kpi.rev_chg, 0) + "% к прошлому периоду";
+  document.getElementById('kpi-checks').innerText = toNum(kpi.checks, 0);
+  document.getElementById('kpi-checks-change').innerText = "▲ " + toNum(kpi.chk_chg, 0) + "% к прошлому периоду";
+  document.getElementById('kpi-avg').innerText = formatMoney(kpi.avg_check);
+  document.getElementById('kpi-avg-change').innerText = "▲ " + toNum(kpi.avg_chg, 0) + "% к прошлому периоду";
+  document.getElementById('kpi-guests').innerText = toNum(kpi.guests, 0);
+  document.getElementById('kpi-guests-change').innerText = "▲ " + toNum(kpi.gst_chg, 0) + "% к прошлому периоду";
+
+  var chartContainer = document.getElementById('chart-container');
+  chartContainer.innerHTML = '';
+  var hourly = pick(data.hourly, { max: 10, data: [] });
+  var hData = pick(hourly.data, []);
+  var maxVal = toNum(hourly.max, 10);
+  if (maxVal <= 0) maxVal = 10;
+  document.getElementById('y-max').innerText = maxVal + 'k';document.getElementById('y-mid').innerText = Math.round(maxVal / 2) + 'k';
+  if (Array.isArray(hData)) {
+    for (var hi = 0; hi < hData.length; hi++) {
+      var h = hData[hi];
+      var wrapper = document.createElement('div');
+      wrapper.className = 'bar-wrapper';
+      var bar = document.createElement('div');
+      bar.className = 'bar';
+      var hVal = toNum(h.height, 0);
+      bar.style.height = Math.round((hVal / maxVal) * 100) + '%';
+      bar.onclick = (function(hourObj) {
+        return function() { showHourDetails(hourObj); };
+      })(h);
+      wrapper.appendChild(bar);
+      chartContainer.appendChild(wrapper);
+    }
+  }
+
+  var menuSection = document.getElementById('menu-section');
+  if (data.menu) {
+    menuSection.classList.remove('hidden');
+    renderMenu(currentMenuType);
+  } else {
+    menuSection.classList.add('hidden');
+  }
+
+  renderPopular(data);
+
+  var hallSection = document.getElementById('hall-section');
+  if (data.hall) {
+    hallSection.classList.remove('hidden');
+    document.getElementById('hall-status').innerText = "Занято " + toNum(data.hall.occupied, 0) + " из " + toNum(data.hall.totalTables, 0) + " столов · " + toNum(data.hall.guests, 0) + " гостей";
+    var hallContainer = document.getElementById('hall-container');
+    hallContainer.innerHTML = '';
+    var tables = pick(data.hall.tables, []);
+    if (Array.isArray(tables)) {
+      for (var ti = 0; ti < tables.length; ti++) {
+        hallContainer.appendChild(makeTableBox(tables[ti]));
+      }
+    }
+  } else {
+    hallSection.classList.add('hidden');
+  }
+
+  var ordersSection = document.getElementById('orders-section');
+  if (data.orders) {
+    ordersSection.classList.remove('hidden');
+    var ordersContainer = document.getElementById('orders-container');
+    ordersContainer.innerHTML = '';
+    var orders = pick(data.orders, []);
+    if (Array.isArray(orders)) {
+      for (var oi = 0; oi < orders.length; oi++) {
+        var o = orders[oi];
+        var tr = document.createElement('tr');
+        tr.className = 'order-row';
+        tr.innerHTML = '<td>#' + o.id + '</td><td>' + o.time + '</td><td>' + o.table + '</td><td class="text-right">' + o.waiter + '</td>';
+        tr.onclick = (function(orderObj) {
+          return function() { showOrderDetails(orderObj); };
+        })(o);
+        ordersContainer.appendChild(tr);
+      }
+    }
+  } else {
+    ordersSection.classList.add('hidden');
+  }
+
+  var waitersContainer = document.getElementById('waiters-container');
+  waitersContainer.innerHTML = '';
+  var waiters = pick(data.waiters, []);
+  if (Array.isArray(waiters) && waiters.length > 0) {
+    for (var wi = 0; wi < waiters.length; wi++) {
+      var w = waiters[wi];
+      waitersContainer.innerHTML += '<tr><td><strong>' + w.name + '</strong></td><td class="text-right" style="color:var(--accent-turquoise);">' + formatMoney(w.revenue) + '</td><td class="text-right">' + toNum(w.checks, 0) + '</td><td class="text-right">' + formatMoney(w.avg) + '</td></tr>';
+    }
+  } else {
+    waitersContainer.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);">Нет данных</td></tr>';
+  }
+
+  renderExpenses(data);
+
+  document.getElementById('weather-text').innerText = nonEmpty(data.weather, 'Погода: нет данных');
+  document.getElementById('ai-text').innerText = nonEmpty(data.ai, 'Аналитика недоступна.');
+
+  document.getElementById('rating-text').innerText = "★ " + toNum(data.rating, 0);
+  var reviewsContainer = document.getElementById('reviews-container');
+  reviewsContainer.innerHTML = '';
+  var reviews = pick(data.reviews, []);
+  if (Array.isArray(reviews) && reviews.length > 0) {
+    for (var ri = 0; ri < reviews.length; ri++) {
+      var r = reviews[ri];
+      var starsCount = toNum(r.stars, 0);
+      var starsStr = '';
+      for (var si = 0; si < starsCount; si++) starsStr += '★';
+      for (var sj = starsCount; sj < 5; sj++) starsStr += '☆';reviewsContainer.innerHTML += '<div class="review"><div class="review-stars">' + starsStr + '</div><div class="review-text">"' + r.text + '"</div></div>';
+    }
+  } else {
+    reviewsContainer.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem;">Нет отзывов</div>';
+  }
+}
+
+function makeTableBox(t) {
+  var box = document.createElement('div');
+  var status = nonEmpty(t.status, 'free');
+  box.className = 'table-box ' + status;
+  var guestsText = '—';
+  if (status === 'occupied') guestsText = toNum(t.guests, 0) + ' гостя';
+  if (status === 'reserved') guestsText = 'бронь';
+  box.innerHTML = '<div>' + t.id + '</div><div class="table-guests">' + guestsText + '</div>';
+  box.onclick = (function(tableObj) {
+    return function() { onTableClick(tableObj); };
+  })(t);
+  return box;
+}
+
+function renderPopular(data) {
+  var container = document.getElementById('popular-container');
+  container.innerHTML = '';
+  var arr = [];
+  if (Array.isArray(data.dishes) && data.dishes.length > 0) {
+    arr = data.dishes;
+  } else if (data.menu) {
+    var types = ['kitchen', 'bar'];
+    for (var ti = 0; ti < types.length; ti++) {
+      var cats = data.menu[types[ti]];
+      if (Array.isArray(cats)) {
+        for (var ci = 0; ci < cats.length; ci++) {
+          var dishes = pick(cats[ci].dishes, []);
+          if (Array.isArray(dishes)) {
+            for (var di = 0; di < dishes.length; di++) arr.push(dishes[di]);
+          }
+        }
+      }
+    }
+    arr.sort(function(a, b) { return toNum(b.revenue, 0) - toNum(a.revenue, 0); });
+    if (arr.length > 6) arr = arr.slice(0, 6);
+  }
+  if (arr.length === 0) {
+    container.innerHTML = '<tr><td colspan="3" style="color:var(--text-muted);">Нет данных</td></tr>';
+    return;
+  }
+  for (var i = 0; i < arr.length; i++) {
+    var d = arr[i];
+    container.innerHTML += '<tr><td>' + d.name + '</td><td class="text-right">' + toNum(d.portions, 0) + '</td><td class="text-right">' + formatMoney(d.revenue) + '</td></tr>';
+  }
+}
+
+function renderExpenses(data) {
+  var summary = document.getElementById('expenses-summary');
+  var container = document.getElementById('expenses-container');
+  container.innerHTML = '';
+  var exp = pick(data.expenses, []);
+  if (!Array.isArray(exp)) exp = [];
+  var op = 0, salary = 0, collection = 0;
+  if (exp.length === 0) {
+    summary.innerText = 'Операционные: 0 ₽ · Зарплата: 0 ₽ · Изъятия: 0 ₽';
+    container.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);">Нет внесённых расходов</td></tr>';
+    return;
+  }
+  for (var i = 0; i < exp.length; i++) {
+    var e = exp[i];
+    var type = nonEmpty(e.type, 'Расход');
+    var amount = toNum(e.amount, 0);
+    if (type === 'Инкассация') collection += amount;
+    else if (type === 'Зарплата') salary += amount;
+    else op += amount;
+    var status = nonEmpty(e.status, 'pending');
+    var statusLabel = 'Ожидает';
+    if (status === 'approved') statusLabel = 'Подтверждено';
+    if (status === 'rejected') statusLabel = 'Отклонено';
+    var cls = 'pending';
+    if (status === 'approved') cls = 'approved';
+    if (status === 'rejected') cls = 'rejected';
+    container.innerHTML += '<tr><td>' + nonEmpty(e.category, '—') + '</td><td>' + type + '</td><td class="text-right">' + formatMoney(amount) + '</td><td><span class="expense-status ' + cls + '">' + statusLabel + '</span></td></tr>';
+  }
+  summary.innerText = 'Операционные: ' + formatMoney(op) + ' · Зарплата: ' + formatMoney(salary) + ' · Изъятия: ' + formatMoney(collection);
+}
+
+function switchMenu(type, btn) {
+  currentMenuType = type;
+  var buttons = document.querySelectorAll('.menu-btn');
+  for (var i = 0; i < buttons.length; i++) buttons[i].classList.remove('active');
+  if (btn) btn.classList.add('active');
+  renderMenu(type);
+}
+
+function marginClass(m) {
+  var val = toNum(m, 0);
+  if (val >= 60) return 'good';
+  if (val >= 30) return 'mid';
+  return 'bad';
+}
+
+function renderMenu(type) {
+  var data = currentData;
+  if (!data.menu) return;
+  var categories = [];var arr = data.menu[type];
+  if (Array.isArray(arr)) categories = arr;
+
+  var searchEl = document.getElementById('menu-search');
+  var search = '';
+  if (searchEl) search = String(searchEl.value).toLowerCase().trim();
+
+  var totalRevenue = 0, totalCost = 0;
+  for (var ci = 0; ci < categories.length; ci++) {
+    var cat = categories[ci];
+    var dishes = pick(cat.dishes, []);
+    if (Array.isArray(dishes)) {
+      for (var di = 0; di < dishes.length; di++) {
+        totalRevenue += toNum(dishes[di].revenue, 0);
+        totalCost += toNum(dishes[di].cost, 0);
+      }
+    }
+  }
+  var avgMargin = 0;
+  if (totalRevenue > 0) avgMargin = Math.round((totalRevenue - totalCost) / totalRevenue * 100);
+
+  document.getElementById('menu-summary').innerHTML =
+    '<span>' + (type === 'kitchen' ? 'Выручка кухни' : 'Выручка бара') + ': <strong>' + formatMoney(totalRevenue) + '</strong></span>' +
+    '<span>Средняя маржа: <strong style="color:var(--accent-turquoise);">' + avgMargin + '%</strong></span>';
+
+  var container = document.getElementById('menu-container');
+  container.innerHTML = '';
+
+  for (var ci2 = 0; ci2 < categories.length; ci2++) {
+    var cat2 = categories[ci2];
+    var allDishes = pick(cat2.dishes, []);
+    if (!Array.isArray(allDishes)) allDishes = [];
+
+    var catRevenue = 0, catCost = 0;
+    for (var di2 = 0; di2 < allDishes.length; di2++) {
+      catRevenue += toNum(allDishes[di2].revenue, 0);
+      catCost += toNum(allDishes[di2].cost, 0);
+    }
+    var catMargin = 0;
+    if (catRevenue > 0) catMargin = Math.round((catRevenue - catCost) / catRevenue * 100);
+
+    var filtered = [];
+    if (search !== '') {
+      for (var fi = 0; fi < allDishes.length; fi++) {
+        if (String(allDishes[fi].name).toLowerCase().indexOf(search) !== -1) filtered.push(allDishes[fi]);
+      }
+      if (filtered.length === 0) continue;
+    } else {
+      filtered = allDishes;
+    }
+
+    var catMarginClass = marginClass(catMargin);
+    var isExpanded = false;
+    if (search !== '') isExpanded = true;
+    else if (expandedCategories[type] === ci2) isExpanded = true;
+
+    var dishesHTML = '';
+    for (var di3 = 0; di3 < filtered.length; di3++) {
+      var d = filtered[di3];
+      var mClass = marginClass(d.margin);
+      dishesHTML +=
+        '<div class="dish-row">' +
+          '<span class="dish-name">' + d.name + '</span>' +
+          '<span class="dish-meta">' + toNum(d.portions, 0) + ' шт</span>' +
+          '<span class="dish-meta">' + formatMoney(d.revenue) + '</span>' +
+          '<span class="dish-margin ' + mClass + '">' + toNum(d.margin, 0) + '%</span>' +
+        '</div>';
+    }
+
+    container.innerHTML +=
+      '<div class="category-card">' +
+        '<div class="category-header" onclick="toggleCategory(\'' + type + '\', ' + ci2 + ')">' +
+          '<span>' + cat2.name + '</span>' +
+          '<span class="category-right">' +
+            '<span>' + formatMoney(catRevenue) + '</span>' +
+            '<span class="margin-pill ' + catMarginClass + '">' + catMargin + '%</span>' +
+          '</span>' +
+        '</div>' +
+        '<div class="dish-list ' + (isExpanded ? 'active' : '') + '">' + dishesHTML + '</div>' +
+      '</div>';
+  }
+}
+
+function toggleCategory(type, idx) {
+  if (expandedCategories[type] === idx) expandedCategories[type] = -1;
+  else expandedCategories[type] = idx;
+  renderMenu(type);
+}
+
+function showHourDetails(h) {
+  if (h.revenue === undefined) {
+    alert('Детальные данные за час доступны только в режиме «Сегодня»');
+    return;
+  }
+  document.getElementById('modal-hour-title').innerText = "Детали за " + nonEmpty(h.hour, '');
+  document.getElementById('modal-revenue').innerText = formatMoney(h.revenue);
+  document.getElementById('modal-checks').innerText = toNum(h.checks, 0);
+  document.getElementById('modal-avg').innerText = formatMoney(h.avg);
+  document.getElementById('modal-top-dish').innerText = nonEmpty(h.topDish, '—');
+  document.getElementById('hourModal').classList.add('active');
+}function showOrderDetails(order) {
+  if (!order) return;
+  document.getElementById('order-title').innerText = "Заказ #" + nonEmpty(order.id, '');
+  document.getElementById('order-time').innerText = nonEmpty(order.time, '—');
+  document.getElementById('order-table').innerText = "Стол " + nonEmpty(order.table, '—');
+  document.getElementById('order-waiter').innerText = nonEmpty(order.waiter, '—');
+
+  var itemsEl = document.getElementById('order-items');
+  itemsEl.innerHTML = '';
+  var items = pick(order.items, []);
+  if (!Array.isArray(items)) items = [];
+  var total = 0;
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    var sum = toNum(it.sum, 0);
+    total += sum;
+    itemsEl.innerHTML +=
+      '<div class="order-item">' +
+        '<span class="order-item-name">' + it.name + '</span>' +
+        '<span class="order-item-qty">' + toNum(it.qty, 0) + ' × ' + formatMoney(it.price) + '</span>' +
+        '<span class="order-item-sum">' + formatMoney(sum) + '</span>' +
+      '</div>';
+  }
+  if (items.length === 0) {
+    itemsEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem;">Состав заказа не загружен</div>';
+  }
+  document.getElementById('order-total').innerText = formatMoney(total);
+  document.getElementById('orderModal').classList.add('active');
+}
+
+function onTableClick(t) {
+  var status = nonEmpty(t.status, 'free');
+  if (status === 'free') { alert('Стол ' + t.id + ' свободен'); return; }
+  if (status === 'reserved') { alert('Стол ' + t.id + ' забронирован'); return; }
+  var orders = pick(currentData.orders, []);
+  if (!Array.isArray(orders)) orders = [];
+  for (var i = 0; i < orders.length; i++) {
+    if (orders[i].table === t.id) { showOrderDetails(orders[i]); return; }
+  }
+  alert('Для стола ' + t.id + ' активный заказ не загружен');
+}
+
+function closeModal(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.remove('active');
+}
+
+(function attachOverlays() {
+  var overlays = document.querySelectorAll('.modal-overlay');
+  for (var oi = 0; oi < overlays.length; oi++) {
+    overlays[oi].addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('active');
+    });
+  }
+})();
+
+function changePeriod(period, btn) {
+  var tabs = document.querySelectorAll('.tab');
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+  if (btn) btn.classList.add('active');
+  var d = MOCK_DATA[period];
+  if (!d) d = MOCK_DATA.today;
+  currentData = d;
+  render(currentData);
+}
+
+function downloadCSV() {
+  var d = currentData;
+  var kpi = pick(d.kpi, {});
+  var lines = [];
+  lines.push('Дата;' + nonEmpty(d.date, ''));
+  lines.push('Выручка;' + toNum(kpi.revenue, 0));
+  lines.push('Чеки;' + toNum(kpi.checks, 0));
+  lines.push('Средний чек;' + toNum(kpi.avg_check, 0));
+  lines.push('Гости;' + toNum(kpi.guests, 0));
+  lines.push('');
+  lines.push('Официант;Выручка;Чеки;Средний чек');
+  var waiters = pick(d.waiters, []);
+  if (Array.isArray(waiters)) {
+    for (var wi = 0; wi < waiters.length; wi++) {
+      var w = waiters[wi];
+      lines.push(w.name + ';' + toNum(w.revenue, 0) + ';' + toNum(w.checks, 0) + ';' + toNum(w.avg, 0));
+    }
+  }
+  lines.push('');
+  lines.push('Категория;Блюдо;Порции;Выручка;Себестоимость;Маржа %');
+  if (d.menu) {
+    var types = ['kitchen', 'bar'];
+    for (var ti = 0; ti < types.length; ti++) {
+      var cats = d.menu[types[ti]];
+      if (Array.isArray(cats)) {
+        for (var ci = 0; ci < cats.length; ci++) {
+          var dishes = pick(cats[ci].dishes, []);
+          if (Array.isArray(dishes)) {
+            for (var di = 0; di < dishes.length; di++) {
+              var dish = dishes[di];
+              lines.push(cats[ci].name + ';' + dish.name + ';' + toNum(dish.portions, 0) + ';' + toNum(dish.revenue, 0) + ';' + toNum(dish.cost, 0) + ';' + toNum(dish.margin, 0));
+            }
+          }
+        }
+      }
+    }
+  }
+  var csv = '\uFEFF' + lines.join('\n');var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'omut_report.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+init();
+</script>
+</body>
+</html>
