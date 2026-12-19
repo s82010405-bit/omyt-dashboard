@@ -2,118 +2,288 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Омут - Дашборд</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ресторан «Омут» — Панель управления</title>
 <style>
-body { font-family: sans-serif; background: #17212b; color: white; margin: 0; padding: 15px; }
-.header h1 { font-size: 20px; margin: 0 0 5px 0; }
-.header p { font-size: 13px; color: #708499; margin: 0; margin-bottom: 20px;}
-.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
-.kpi-card { background: #232e3c; padding: 15px; border-radius: 12px; }
-.kpi-title { font-size: 12px; color: #708499; margin-bottom: 5px; }
-.kpi-value { font-size: 20px; font-weight: bold; }
-.btn { width: 100%; padding: 12px; border-radius: 10px; border: none; background: #2ea6ff; color: white; font-size: 15px; font-weight: bold; cursor: pointer; margin-bottom: 15px; }
-.menu-section { display: none; }
-.menu-section.active { display: block; }
-.category-card { background: #232e3c; border-radius: 12px; padding: 15px; margin-bottom: 10px; }
-.category-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 5px; }
-.category-margin { color: #4caf50; font-size: 13px; }
-.dish-list { margin-top: 10px; border-top: 1px solid #3a4a5a; padding-top: 10px; font-size: 13px; }
-.dish-item { display: flex; justify-content: space-between; margin-bottom: 5px; color: #708499; }
-.ai-block { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); padding: 15px; border-radius: 12px; margin-top: 20px; }
-.ai-title { font-weight: bold; margin-bottom: 8px; font-size: 14px; }
-.ai-text { font-size: 14px; line-height: 1.4; }
-.loading { text-align: center; color: #708499; margin-top: 20px; }
+  :root {
+    --bg: #121212;
+    --card: #1e1e1e;
+    --card-hover: #262626;
+    --border: #2e2e2e;
+    --text: #ffffff;
+    --muted: #8e8e93;
+    --turquoise: #00d2a0;
+    --orange: #ff9f0a;
+    --blue: #0a84ff;
+    --red: #ff453a;
+    --purple: #bf5af2;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.45; }
+  .container { max-width: 900px; margin: 0 auto; padding-bottom: 40px; }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+  .title-block h1 { font-size: 1.45rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.15s; }
+  .btn:hover { background: var(--card-hover); }
+  .btn.active { background: var(--turquoise); color: #000; border-color: var(--turquoise); }
+  input[type="date"] { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 10px; font-size: 0.85rem; color-scheme: dark; outline: none; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 680px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .kpi-label { color: var(--muted); font-size: 0.8rem; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .kpi-val { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.5px; }
+  .badge { font-size: 0.75rem; padding: 2px 6px; border-radius: 6px; font-weight: 600; }
+  .badge.up { background: rgba(0, 210, 160, 0.15); color: var(--turquoise); }
+  .badge.down { background: rgba(255, 69, 58, 0.15); color: var(--red); }
+  .section-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+  .pay-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+  .pay-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 6px; height: 130px; padding-top: 20px; overflow-x: auto; }
+  .bar-col { flex: 1; min-width: 28px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .bar-fill { width: 100%; background: var(--blue); border-radius: 6px 6px 0 0; min-height: 4px; transition: height 0.3s; position: relative; }
+  .bar-label { font-size: 0.7rem; color: var(--muted); }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+  .list-item:last-child { border-bottom: none; }
+  .ai-box { background: linear-gradient(145deg, #1b2836, #161d26); border: 1px solid #283d54; border-radius: 14px; padding: 16px; margin-bottom: 16px; }.ai-title { color: var(--blue); font-weight: 700; margin-bottom: 8px; font-size: 0.95rem; }
+  .ai-text { font-size: 0.88rem; color: #e5e5ea; white-space: pre-line; }
+  .loader { text-align: center; padding: 40px; color: var(--muted); }
 </style>
 </head>
 <body>
+<div class="container">
+  <header>
+    <div class="title-block">
+      <h1>Ресторан «Омут»</h1>
+      <div class="subtitle" id="periodSubtitle">Загрузка данных...</div>
+    </div>
+    <div class="controls">
+      <button class="btn active" data-mode="day" onclick="setMode('day')">День</button>
+      <button class="btn" data-mode="week" onclick="setMode('week')">Неделя</button>
+      <button class="btn" data-mode="month" onclick="setMode('month')">Месяц</button>
+      <input type="date" id="datePicker" onchange="onDateChange(this.value)">
+    </div>
+  </header>
+  <div id="app"><div class="loader">Подключение к iiko и загрузка показателей...</div></div>
+</div><script>
+const API_URL = 'https://sslip.io';
 
-<div class="header">
-<h1>Ресторан «Омут»</h1>
-<p>Панель управления • <span id="date">Загрузка...</span></p>
-</div>
+let allDays = [];
+let currentMode = 'day';
+let selectedDate = '';
+let activeMenuTab = 'kitchen';
 
-<div id="loading" class="loading">Загружаю данные из n8n...</div>
+function fmt(n) {
+  return Math.round(Number(n || 0)).toLocaleString('ru-RU') + ' ₽';
+}
 
-<div id="content" style="display: none;">
-<div class="kpi-grid">
-<div class="kpi-card"><div class="kpi-title">Выручка</div><div class="kpi-value" id="kpi-revenue">0 ₽</div></div>
-<div class="kpi-card"><div class="kpi-title">Чеки</div><div class="kpi-value" id="kpi-checks">0</div></div>
-<div class="kpi-card"><div class="kpi-title">Средний чек</div><div class="kpi-value" id="kpi-avg">0 ₽</div></div>
-<div class="kpi-card"><div class="kpi-title">Гости</div><div class="kpi-value" id="kpi-guests">0</div></div>
-</div>
-
-<button class="btn" id="toggle-menu-btn" onclick="toggleMenu()">Показать меню и категории</button>
-
-<div class="menu-section" id="menu-section">
-<div id="categories-container"></div>
-</div>
-
-<div class="ai-block">
-<div class="ai-title">🤖 Рекомендация ИИ</div>
-<div class="ai-text" id="ai-text">Анализирую данные...</div>
-</div>
-</div>
-
-<script>
-const WEBHOOK_URL = 'https://179.252.208.226.sslip.io/webhook/omut-data';
-const MOCK_DATA = {
-date: "Сегодня, 25 Ноября",
-kpi: { revenue: 154000, checks: 85, avg_check: 1811, guests: 120 },
-categories: [
-{ name: "Рыба", margin: "65%", sales: "50 000 ₽", dishes: [{ name: "Стейк лосося", sales: "20 шт" }, { name: "Дорадо", sales: "15 шт" }] },
-{ name: "Морепродукты", margin: "72%", sales: "35 000 ₽", dishes: [{ name: "Устрицы", sales: "30 шт" }, { name: "Мидии", sales: "12 шт" }] }
-],
-ai: "Выручка растет на 5%. Категория 'Морепродукты' показывает лучшую маржинальность (72%). Рекомендую добавить в меню сезонные предложения из креветок и сделать акцент на них в зале."
-};
+function fmtNum(n) {
+  return Math.round(Number(n || 0)).toLocaleString('ru-RU');
+}
 
 async function init() {
-let data;
-try {
-const response = await fetch(WEBHOOK_URL);
-if (!response.ok) throw new Error('Network response was not ok');
-data = await response.json();
-if (Array.isArray(data) && data.length > 0) data = data[0];
-if (!data || !data.kpi) throw new Error('Empty data from n8n');
-} catch (error) {
-console.warn("Использую тестовые данные, так как n8n недоступен или пуст.", error);
-data = MOCK_DATA;
-}
-renderDashboard(data);
+  try {
+    const res = await fetch(API_URL + '?t=' + Date.now());
+    const raw = await res.json();
+    const payload = Array.isArray(raw) ? raw[0] : raw;
+
+    if (payload && Array.isArray(payload.days) && payload.days.length > 0) {
+      allDays = payload.days;
+    } else if (payload && payload.date && !payload.empty) {
+      allDays = [payload];
+    }
+
+    if (allDays.length === 0) {
+      document.getElementById('app').innerHTML = '<div class="card">Нет данных за выбранный период. Проверьте выгрузку iiko в n8n.</div>';
+      return;
+    }
+
+    allDays.sort((a, b) => a.date.localeCompare(b.date));
+    const latest = allDays[allDays.length - 1].date;
+    selectedDate = latest;
+    const picker = document.getElementById('datePicker');
+    picker.value = latest;
+    picker.min = allDays[0].date;
+    picker.max = latest;
+
+    render();
+  } catch (e) {
+    document.getElementById('app').innerHTML = '<div class="card">Ошибка загрузки данных: ' + e.message + '</div>';
+  }
 }
 
-function renderDashboard(data) {
-document.getElementById('loading').style.display = 'none';document.getElementById('content').style.display = 'block';
-document.getElementById('date').innerText = data.date || 'Сегодня';
-document.getElementById('kpi-revenue').innerText = formatMoney(data.kpi.revenue);
-document.getElementById('kpi-checks').innerText = data.kpi.checks;
-document.getElementById('kpi-avg').innerText = formatMoney(data.kpi.avg_check);
-document.getElementById('kpi-guests').innerText = data.kpi.guests;
-document.getElementById('ai-text').innerText = data.ai;
-const catContainer = document.getElementById('categories-container');
-catContainer.innerHTML = '';
-(data.categories || []).forEach(cat => {
-let dishesHTML = (cat.dishes || []).map(d => `<div class="dish-item"><span>${d.name}</span><span>${d.sales}</span></div>`).join('');
-catContainer.innerHTML += `
-<div class="category-card">
-<div class="category-header"><span>${cat.name}</span><span>${cat.sales}</span></div>
-<div class="category-margin">Маржинальность: ${cat.margin}</div>
-<div class="dish-list">${dishesHTML}</div>
-</div>
-`;
-});
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.controls .btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  render();
 }
 
-function toggleMenu() {
-const section = document.getElementById('menu-section');
-const btn = document.getElementById('toggle-menu-btn');
-section.classList.toggle('active');
-btn.innerText = section.classList.contains('active') ? 'Скрыть меню' : 'Показать меню и категории';
+function onDateChange(val) {
+  if (!val) return;
+  selectedDate = val;
+  currentMode = 'day';
+  document.querySelectorAll('.controls .btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === 'day');
+  });
+  render();
 }
 
-function formatMoney(num) {
-return new Intl.NumberFormat('ru-RU').format(num) + ' ₽';
+function getFilteredDays() {
+  if (!selectedDate) return [allDays[allDays.length - 1]];
+  if (currentMode === 'day') {
+    const exact = allDays.find(d => d.date === selectedDate);
+    return exact ? [exact] : [allDays[allDays.length - 1]];
+  }
+  if (currentMode === 'week') {
+    const end = new Date(selectedDate);
+    const start = new Date(end);
+    start.setDate(end.getDate() - 6);
+    const sStr = start.toISOString().split('T')[0];
+    return allDays.filter(d => d.date >= sStr && d.date <= selectedDate);
+  }
+  if (currentMode === 'month') {
+    const ym = selectedDate.slice(0, 7);
+    return allDays.filter(d => d.date.startsWith(ym));
+  }
+  return allDays;
+}function aggregate(days) {
+  const res = {
+    revenue: 0, checks: 0, guests: 0,
+    cash: 0, cards: 0, other: 0, discounts: 0,
+    hours: {}, kitchen: {}, bar: {}, waiters: {},
+    ai: days[days.length - 1]?.ai || ''
+  };
+
+  days.forEach(d => {
+    const k = d.kpi || {};
+    const p = d.payments || {};
+    res.revenue += Number(k.revenue || 0);
+    res.checks += Number(k.checks || 0);
+    res.guests += Number(k.guests || 0);
+    res.cash += Number(p.cash || 0);
+    res.cards += Number(p.cards || p.card || 0);
+    res.other += Number(p.other || 0);
+    res.discounts += Number(d.discounts ?? p.discounts ?? 0);
+
+    (d.hourly?.data || []).forEach(h => {
+      if (!res.hours[h.hour]) res.hours[h.hour] = { hour: h.hour, revenue: 0, checks: 0 };
+      res.hours[h.hour].revenue += Number(h.revenue || 0);
+      res.hours[h.hour].checks += Number(h.checks || 0);
+    });
+
+    const mergeMenu = (cats, target) => {
+      (cats || []).forEach(c => {
+        (c.dishes || []).forEach(dish => {
+          if (!target[dish.name]) target[dish.name] = { name: dish.name, portions: 0, revenue: 0 };
+          target[dish.name].portions += Number(dish.portions || dish.qty || 0);
+          target[dish.name].revenue += Number(dish.revenue || 0);
+        });
+      });
+    };
+    mergeMenu(d.menu?.kitchen, res.kitchen);
+    mergeMenu(d.menu?.bar, res.bar);
+
+    (d.waiters || []).forEach(w => {
+      if (!res.waiters[w.name]) res.waiters[w.name] = { name: w.name, revenue: 0 };
+      res.waiters[w.name].revenue += Number(w.revenue || 0);
+    });
+  });
+
+  res.avg = res.checks > 0 ? Math.round(res.revenue / res.checks) : 0;
+  return res;
 }
+
+function setMenuTab(tab) {
+  activeMenuTab = tab;
+  render();
+}
+
+function render() {
+  const days = getFilteredDays();
+  if (!days.length) return;
+  const agg = aggregate(days);
+
+  const sub = currentMode === 'day'
+    ? 'Показатели за ' + days[0].date
+    : (currentMode === 'week'
+        ? 'Неделя: ' + days[0].date + ' — ' + days[days.length - 1].date + ' (' + days.length + ' дн.)'
+        : 'Месяц: ' + selectedDate.slice(0, 7) + ' (' + days.length + ' дн.)');
+  document.getElementById('periodSubtitle').textContent = sub;
+
+  const hoursArr = Object.values(agg.hours).sort((a, b) => a.hour.localeCompare(b.hour));
+  const maxRev = Math.max(1, ...hoursArr.map(h => h.revenue));
+
+  const dishList = Object.values(activeMenuTab === 'kitchen' ? agg.kitchen : agg.bar)
+    .sort((a, b) => b.revenue - a.revenue)
+    .slice(0, 15);
+
+  const waitersList = Object.values(agg.waiters).sort((a, b) => b.revenue - a.revenue);
+
+  document.getElementById('app').innerHTML = `
+    <div class="grid-4">
+      <div class="card"><div class="kpi-label">Выручка</div><div class="kpi-val" style="color:var(--turquoise)">${fmt(agg.revenue)}</div></div>
+      <div class="card"><div class="kpi-label">Чеков</div><div class="kpi-val">${fmtNum(agg.checks)}</div></div>
+      <div class="card"><div class="kpi-label">Средний чек</div><div class="kpi-val">${fmt(agg.avg)}</div></div>
+      <div class="card"><div class="kpi-label">Гости</div><div class="kpi-val">${fmtNum(agg.guests)}</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title">Оплаты и скидки</div>
+        <div class="pay-row"><span><span class="dot" style="background:var(--turquoise)"></span>Наличность</span><b>${fmt(agg.cash)}</b></div>
+        <div class="pay-row"><span><span class="dot" style="background:var(--blue)"></span>Кредитные карты</span><b>${fmt(agg.cards)}</b></div>
+        <div class="pay-row"><span><span class="dot" style="background:var(--orange)"></span>Неплательщики</span><b>${fmt(agg.other)}</b></div>
+        <div class="pay-row"><span><span class="dot" style="background:var(--red)"></span>Скидки</span><b>${fmt(agg.discounts)}</b></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Выручка по часам</div>
+        <div class="chart-bars">
+          ${hoursArr.length ? hoursArr.map(h => {const pct = Math.max(6, Math.round((h.revenue / maxRev) * 100));
+            return `<div class="bar-col" title="${h.hour}: ${fmt(h.revenue)}"><div class="bar-fill" style="height:${pct}%"></div><div class="bar-label">${h.hour.slice(0,2)}</div></div>`;
+          }).join('') : '<div style="color:var(--muted);font-size:0.85rem">Нет почасовых данных</div>'}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title">
+          <span>Топ продаж</span>
+          <div class="tabs" style="margin:0">
+            <button class="btn ${activeMenuTab === 'kitchen' ? 'active' : ''}" style="padding:4px 10px;font-size:0.78rem" onclick="setMenuTab('kitchen')">Кухня</button>
+            <button class="btn ${activeMenuTab === 'bar' ? 'active' : ''}" style="padding:4px 10px;font-size:0.78rem" onclick="setMenuTab('bar')">Бар</button>
+          </div>
+        </div>
+        ${dishList.length ? dishList.map(d => `
+          <div class="list-item">
+            <span>${d.name} <span style="color:var(--muted)">(${fmtNum(d.portions)} шт)</span></span>
+            <b>${fmt(d.revenue)}</b>
+          </div>
+        `).join('') : '<div style="color:var(--muted);font-size:0.85rem">Нет данных по позициям</div>'}
+      </div>
+
+      <div class="card">
+        <div class="section-title">Официанты</div>
+        ${waitersList.length ? waitersList.map(w => `
+          <div class="list-item">
+            <span>${w.name}</span>
+            <b>${fmt(w.revenue)}</b>
+          </div>
+        `).join('') : '<div style="color:var(--muted);font-size:0.85rem">Нет данных по официантам</div>'}
+      </div>
+    </div>
+
+    ${agg.ai ? `<div class="ai-box"><div class="ai-title">Аналитика дня</div><div class="ai-text">${agg.ai}</div></div>` : ''}
+  `;
+}
+
 init();
 </script>
 </body>
