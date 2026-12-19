@@ -1,292 +1,685 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ресторан «Омут» — Панель управления</title>
 <style>
   :root {
-    --bg: #121212;
-    --card: #1e1e1e;
-    --card-hover: #262626;
-    --border: #2e2e2e;
-    --text: #ffffff;
-    --muted: #8e8e93;
-    --turquoise: #00d2a0;
-    --orange: #ff9f0a;
-    --blue: #0a84ff;
-    --red: #ff453a;
-    --purple: #bf5af2;
+    --bg: #0f1210;
+    --card: #161a17;
+    --card-border: #232925;
+    --text: #f3f5f4;
+    --muted: #8a948e;
+    --accent: #2ecc71;
+    --accent-dim: rgba(46, 204, 113, 0.14);
+    --warn: #f1c40f;
+    --blue: #5c7cfa;
+    --danger: #e74c3c;
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.45; }
-  .container { max-width: 900px; margin: 0 auto; padding-bottom: 40px; }
-  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-  .title-block h1 { font-size: 1.45rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-  .subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
-  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.15s; }
-  .btn:hover { background: var(--card-hover); }
-  .btn.active { background: var(--turquoise); color: #000; border-color: var(--turquoise); }
-  input[type="date"] { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 10px; font-size: 0.85rem; color-scheme: dark; outline: none; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
-  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
-  @media (max-width: 680px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-  .kpi-label { color: var(--muted); font-size: 0.8rem; margin-bottom: 6px; display: flex; justify-content: space-between; }
-  .kpi-val { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.5px; }
-  .badge { font-size: 0.75rem; padding: 2px 6px; border-radius: 6px; font-weight: 600; }
-  .badge.up { background: rgba(0, 210, 160, 0.15); color: var(--turquoise); }
-  .badge.down { background: rgba(255, 69, 58, 0.15); color: var(--red); }
-  .section-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
-  .pay-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
-  .pay-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
-  .chart-bars { display: flex; align-items: flex-end; gap: 6px; height: 130px; padding-top: 20px; overflow-x: auto; }
-  .bar-col { flex: 1; min-width: 28px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .bar-fill { width: 100%; background: var(--blue); border-radius: 6px 6px 0 0; min-height: 4px; transition: height 0.3s; position: relative; }
-  .bar-label { font-size: 0.7rem; color: var(--muted); }
-  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
-  .list-item:last-child { border-bottom: none; }
-  .ai-box { background: linear-gradient(145deg, #1b2836, #161d26); border: 1px solid #283d54; border-radius: 14px; padding: 16px; margin-bottom: 16px; }.ai-title { color: var(--blue); font-weight: 700; margin-bottom: 8px; font-size: 0.95rem; }
-  .ai-text { font-size: 0.88rem; color: #e5e5ea; white-space: pre-line; }
-  .loader { text-align: center; padding: 40px; color: var(--muted); }
+  body.light {
+    --bg: #f4f6f5;
+    --card: #ffffff;
+    --card-border: #e2e7e4;
+    --text: #141816;
+    --muted: #65706a;
+    --accent: #1fa858;
+    --accent-dim: rgba(31, 168, 88, 0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 18px 14px 48px;
+    line-height: 1.45;
+  }
+  .container { max-width: 680px; margin: 0 auto; }
+
+  header { margin-bottom: 18px; }
+  h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+  .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .tabs {
+    display: inline-flex;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 3px;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 7px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--text);
+    color: var(--bg);
+  }
+  select.date-select {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--card-border);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .actions-row { display: flex; gap: 8px; align-items: center; }
+  .btn-csv {
+    background: var(--accent);
+    color: #09120c;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 15px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-icon {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin: 20px 0 10px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .kpi-title { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .kpi-value { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .kpi-delta { font-size: 13px; font-weight: 600; color: var(--accent); }
+  .kpi-delta.neg { color: var(--danger); }
+  .kpi-delta.neutral { color: var(--muted); }
+
+  .pay-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .pay-item {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .pay-item span { display: block; font-size: 12px; color: var(--muted); }
+  .pay-item strong { font-size: 15px; font-weight: 700; }
+
+  .chart-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .bars-wrap {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 150px;
+    padding-top: 18px;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;height: 100%;
+    justify-content: flex-end;
+    cursor: pointer;
+  }
+  .bar-fill {
+    width: 100%;
+    max-width: 22px;
+    background: var(--accent);
+    border-radius: 4px 4px 0 0;
+    min-height: 3px;
+    transition: height 0.3s ease;
+  }
+  .bar-col:hover .bar-fill { opacity: 0.8; }
+  .bar-lbl {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .cat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .cat-row:last-child { border-bottom: none; }
+  .cat-name { font-size: 15px; font-weight: 600; min-width: 125px; }
+  .cat-bar-bg {
+    flex: 1;
+    height: 10px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .cat-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 6px;
+  }
+  .cat-val {
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+    min-width: 82px;
+  }
+
+  .table-head, .table-row {
+    display: grid;
+    grid-template-columns: 1fr 64px 96px;
+    gap: 8px;
+    padding: 10px 0;
+    align-items: center;
+  }
+  .table-head {
+    font-size: 12px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--card-border);
+  }
+  .table-row {
+    border-bottom: 1px solid var(--card-border);
+    font-size: 14px;
+  }
+  .table-row:last-child { border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bold { font-weight: 700; }
+
+  .hall-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 14px 0 12px;
+  }
+  .table-box {
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 10px 4px;
+    text-align: center;
+    background: rgba(255,255,255,0.015);
+  }
+  .table-box.busy { border-color: #d9822b; }
+  .table-box.book { border-color: #5c7cfa; }
+  .t-num { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+  .t-info { font-size: 11px; color: var(--muted); }
+  .table-box.busy .t-info { color: #e69d53; }
+  .table-box.book .t-info { color: #7e97ff; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; border: 1.5px solid var(--card-border); margin-right: 5px; vertical-align: middle; }
+  .dot.busy { border-color: #d9822b; }
+  .dot.book { border-color: #5c7cfa; }
+
+  .waiter-head, .waiter-row {
+    display: grid;
+    grid-template-columns: 1fr 56px 84px 96px;
+    gap: 6px;
+    padding: 10px 0;
+    align-items: center;
+  }
+  .waiter-head { font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--card-border); }
+  .waiter-row { font-size: 14px; border-bottom: 1px solid var(--card-border); }
+  .waiter-row:last-child { border-bottom: none; }
+
+  .ai-card {
+    border-color: rgba(46, 204, 113, 0.35);
+    background: linear-gradient(180deg, rgba(46,204,113,0.06) 0%, var(--card) 100%);
+  }
+  .ai-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .ai-text {
+    font-size: 14px;
+    line-height: 1.55;
+    white-space: pre-line;
+    color: var(--text);
+  }
+  .status-banner {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <div class="title-block">
-      <h1>Ресторан «Омут»</h1>
-      <div class="subtitle" id="periodSubtitle">Загрузка данных...</div>
+    <h1>Ресторан «Омут»</h1>
+    <div class="subtitle" id="subDate">Панель управления · загрузка данных...</div>
+
+    <div class="controls-row">
+      <div class="tabs">
+        <button class="tab-btn active" data-mode="day">Сегодня</button>
+        <button class="tab-btn" data-mode="week">Неделя</button>
+        <button class="tab-btn" data-mode="month">Месяц</button>
+      </div>
+      <select id="dateSelect" class="date-select" title="Выбрать конкретную дату"></select>
     </div>
-    <div class="controls">
-      <button class="btn active" data-mode="day" onclick="setMode('day')">День</button>
-      <button class="btn" data-mode="week" onclick="setMode('week')">Неделя</button>
-      <button class="btn" data-mode="month" onclick="setMode('month')">Месяц</button>
-      <input type="date" id="datePicker" onchange="onDateChange(this.value)">
+
+    <div class="actions-row">
+      <button class="btn-csv" id="btnCsv">↓ Скачать отчёт (CSV)</button><button class="btn-icon" id="btnTheme" title="Сменить тему">☾</button>
+      <button class="btn-icon" id="btnReload" title="Обновить данные">↻</button>
     </div>
+    <div class="status-banner" id="statusBanner"></div>
   </header>
-  <div id="app"><div class="loader">Подключение к iiko и загрузка показателей...</div></div>
+
+  <div class="section-label">Ключевые показатели</div>
+
+  <div class="card">
+    <div class="kpi-title">Выручка</div>
+    <div class="kpi-value" id="kpiRevenue">0 ₽</div>
+    <div class="kpi-delta neutral" id="kpiRevDelta">За выбранный период</div>
+    <div class="pay-grid">
+      <div class="pay-item"><span>Кредитные / банк. карты</span><strong id="payCards">0 ₽</strong></div>
+      <div class="pay-item"><span>Наличность</span><strong id="payCash">0 ₽</strong></div>
+      <div class="pay-item"><span>Без выручки / неплат.</span><strong id="payOther">0 ₽</strong></div>
+      <div class="pay-item"><span>Скидки</span><strong id="payDisc">0 ₽</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="kpi-title">Заказы (чеки)</div>
+    <div class="kpi-value" id="kpiChecks">0</div>
+    <div class="kpi-delta neutral" id="kpiChkDelta">Закрытые чеки iiko</div>
+  </div>
+
+  <div class="card">
+    <div class="kpi-title">Средний чек</div>
+    <div class="kpi-value" id="kpiAvg">0 ₽</div>
+    <div class="kpi-delta neutral" id="kpiAvgDelta">Выручка / чеки</div>
+  </div>
+
+  <div class="card">
+    <div class="kpi-title">Гости</div>
+    <div class="kpi-value" id="kpiGuests">0</div>
+    <div class="kpi-delta neutral" id="kpiGstDelta">По чекам iiko</div>
+  </div>
+
+  <div class="card">
+    <div class="section-label" style="margin-top:0">Выручка</div>
+    <div class="chart-sub" id="hourlySub">Выручка по часам</div>
+    <div class="bars-wrap" id="hourlyBars"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label" style="margin-top:0">Продажи по категориям</div>
+    <div id="categoriesList"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label" style="margin-top:0">Популярные блюда</div>
+    <div class="table-head"><div class="card">
+    <div class="section-label" style="margin-top:0">Популярные блюда</div>
+    <div class="table-head">
+      <div>Блюдо</div>
+      <div class="num">Порций</div>
+      <div class="num">Выручка</div>
+    </div>
+    <div id="popularList"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label" style="margin-top:0">Выручка по официантам</div>
+    <div class="waiter-head">
+      <div>Сотрудник</div>
+      <div class="num">Чеки</div>
+      <div class="num">Ср. чек</div>
+      <div class="num">Выручка</div>
+    </div>
+    <div id="waitersList"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label" style="margin-top:0">Зал сейчас</div>
+    <div class="chart-sub">16 столов · данные кассы обновляются по закрытию смен</div>
+    <div class="hall-grid" id="hallGrid"></div>
+    <div class="legend">
+      <span><i class="dot"></i>Свободен</span>
+      <span><i class="dot busy"></i>Занят</span>
+      <span><i class="dot book"></i>Бронь</span>
+    </div>
+  </div>
+
+  <div class="section-label">Аналитика и советы</div>
+  <div class="card ai-card">
+    <div class="ai-header">✦ Рекомендации ИИ · Совет директоров</div>
+    <div class="ai-text" id="aiOutput">Аналитика по выбранному периоду загружается...</div>
+  </div>
 </div>
-  <script>
-const API_URL = 'https://179.252.208.226.sslip.io/webhook/omut-data';
+
+<script>
+const WEBHOOK_URL = "https://sslip.io";
 
 let allDays = [];
-let currentMode = 'day';
-let selectedDate = '';
-let activeMenuTab = 'kitchen';
+let currentMode = "day";
+let selectedDate = "";
+let activeSnapshot = null;
 
-function fmt(n) {
-  return Math.round(Number(n || 0)).toLocaleString('ru-RU') + ' ₽';
+const fmtMoney = (n) => Math.round(Number(n || 0)).toLocaleString("ru-RU") + " ₽";
+const fmtShortK = (n) => {
+  const v = Number(n || 0);
+  return v >= 1000 ? Math.round(v / 1000) + " тыс" : Math.round(v) + " ₽";
+};
+
+function formatHumanDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso + "T12:00:00");
+  if (isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
 
-function fmtNum(n) {
-  return Math.round(Number(n || 0)).toLocaleString('ru-RU');
-}
+function parseRows(raw) {
+  let list = [];
+  if (Array.isArray(raw)) list = raw;
+  else if (raw && Array.isArray(raw.data)) list = raw.data;
+  else if (raw && Array.isArray(raw.rows)) list = raw.rows;
+  else if (raw && typeof raw === "object") list = [raw];
 
-async function init() {
-  try {
-    const res = await fetch(API_URL + '?t=' + Date.now());
-    const raw = await res.json();
-    const payload = Array.isArray(raw) ? raw[0] : raw;
-
-    if (payload && Array.isArray(payload.days) && payload.days.length > 0) {
-      allDays = payload.days;
-    } else if (payload && payload.date && !payload.empty) {
-      allDays = [payload];
+  const parsed = [];
+  for (const item of list) {
+    let obj = item;
+    if (typeof item.JSON === "string") {
+      try { obj = JSON.parse(item.JSON); } catch (e) { continue; }
+    } else if (item.JSON && typeof item.JSON === "object") {
+      obj = item.JSON;
+    } else if (item.json && typeof item.json === "object") {
+      obj = item.json;
+      if (typeof obj.JSON === "string") {
+        try { obj = JSON.parse(obj.JSON); } catch (e) {}
+      }
     }
-
-    if (allDays.length === 0) {
-      document.getElementById('app').innerHTML = '<div class="card">Нет данных за выбранный период. Проверьте выгрузку iiko в n8n.</div>';
-      return;
-    }
-
-    allDays.sort((a, b) => a.date.localeCompare(b.date));
-    const latest = allDays[allDays.length - 1].date;
-    selectedDate = latest;
-    const picker = document.getElementById('datePicker');
-    picker.value = latest;
-    picker.min = allDays[0].date;
-    picker.max = latest;
-
-    render();
-  } catch (e) {
-    document.getElementById('app').innerHTML = '<div class="card">Ошибка загрузки данных: ' + e.message + '</div>';
+    const dt = obj.date || item["Дата"] || item.Дата || "";
+    if (!dt || !obj.kpi) continue;
+    obj.date = String(dt).slice(0, 10);
+    obj.ai_text = obj.ai || obj.output || item.ai || item.AI || item["Рекомендации"] || "";
+    parsed.push(obj);
   }
+  parsed.sort((a, b) => a.date.localeCompare(b.date));
+  return parsed;
 }
 
-function setMode(mode) {
-  currentMode = mode;
-  document.querySelectorAll('.controls .btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.mode === mode);
-  });
-  render();
-}
-
-function onDateChange(val) {
-  if (!val) return;
-  selectedDate = val;
-  currentMode = 'day';
-  document.querySelectorAll('.controls .btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.mode === 'day');
-  });
-  render();
-}
-
-function getFilteredDays() {
-  if (!selectedDate) return [allDays[allDays.length - 1]];
-  if (currentMode === 'day') {
-    const exact = allDays.find(d => d.date === selectedDate);
-    return exact ? [exact] : [allDays[allDays.length - 1]];
-  }
-  if (currentMode === 'week') {
-    const end = new Date(selectedDate);
-    const start = new Date(end);
-    start.setDate(end.getDate() - 6);
-    const sStr = start.toISOString().split('T')[0];
-    return allDays.filter(d => d.date >= sStr && d.date <= selectedDate);
-  }
-  if (currentMode === 'month') {
-    const ym = selectedDate.slice(0, 7);
-    return allDays.filter(d => d.date.startsWith(ym));
-  }
-  return allDays;
-}function aggregate(days) {
-  const res = {
-    revenue: 0, checks: 0, guests: 0,
-    cash: 0, cards: 0, other: 0, discounts: 0,
-    hours: {}, kitchen: {}, bar: {}, waiters: {},
-    ai: days[days.length - 1]?.ai || ''
+function aggregateDays(daysSlice, label) {
+  const agg = {
+    label,
+    kpi: { revenue: 0, checks: 0, guests: 0, avg_check: 0 },
+    payments: { cash: 0, cards: 0, other: 0, discounts: 0 },
+    hours: {},
+    categories: {},
+    popular: {},
+    waiters: {},
+    ai_text: ""
   };
 
-  days.forEach(d => {
-    const k = d.kpi || {};
-    const p = d.payments || {};
-    res.revenue += Number(k.revenue || 0);
-    res.checks += Number(k.checks || 0);
-    res.guests += Number(k.guests || 0);
-    res.cash += Number(p.cash || 0);
-    res.cards += Number(p.cards || p.card || 0);
-    res.other += Number(p.other || 0);
-    res.discounts += Number(d.discounts ?? p.discounts ?? 0);
+  for (let h = 10; h <= 23; h++) {
+    const key = String(h).padStart(2, "0") + ":00";
+    agg.hours[key] = { hour: key, revenue: 0, checks: 0 };
+  }
 
-    (d.hourly?.data || []).forEach(h => {
-      if (!res.hours[h.hour]) res.hours[h.hour] = { hour: h.hour, revenue: 0, checks: 0 };
-      res.hours[h.hour].revenue += Number(h.revenue || 0);
-      res.hours[h.hour].checks += Number(h.checks || 0);
-    });
+  for (const d of daysSlice) {
+    agg.kpi.revenue += Number(d.kpi?.revenue || 0);
+    agg.kpi.checks += Number(d.kpi?.checks || 0);
+    agg.kpi.guests += Number(d.kpi?.guests || 0);
 
-    const mergeMenu = (cats, target) => {
-      (cats || []).forEach(c => {
-        (c.dishes || []).forEach(dish => {
-          if (!target[dish.name]) target[dish.name] = { name: dish.name, portions: 0, revenue: 0 };
-          target[dish.name].portions += Number(dish.portions || dish.qty || 0);
-          target[dish.name].revenue += Number(dish.revenue || 0);
-        });
-      });
-    };
-    mergeMenu(d.menu?.kitchen, res.kitchen);
-    mergeMenu(d.menu?.bar, res.bar);
+    agg.payments.cash += Number(d.payments?.cash || 0);
+    agg.payments.cards += Number(d.payments?.cards || 0);
+    agg.payments.other += Number(d.payments?.other || 0);
+    agg.payments.discounts += Number(d.payments?.discounts || 0);
 
-    (d.waiters || []).forEach(w => {
-      if (!res.waiters[w.name]) res.waiters[w.name] = { name: w.name, revenue: 0 };
-      res.waiters[w.name].revenue += Number(w.revenue || 0);
-    });
-  });
+    const hArr = d.hourly?.data || [];
+    for (const h of hArr) {
+      if (!agg.hours[h.hour]) agg.hours[h.hour] = { hour: h.hour, revenue: 0, checks: 0 };
+      agg.hours[h.hour].revenue += Number(h.revenue || 0);agg.hours[h.hour].checks += Number(h.checks || 0);
+    }
 
-  res.avg = res.checks > 0 ? Math.round(res.revenue / res.checks) : 0;
-  return res;
-}
+    const cats = [...(d.menu?.kitchen || []), ...(d.menu?.bar || [])];
+    for (const c of cats) {
+      if (!agg.categories[c.name]) agg.categories[c.name] = { name: c.name, revenue: 0 };
+      agg.categories[c.name].revenue += Number(c.revenue || 0);
+    }
 
-function setMenuTab(tab) {
-  activeMenuTab = tab;
-  render();
+    for (const p of (d.popular || [])) {
+      if (!agg.popular[p.name]) agg.popular[p.name] = { name: p.name, portions: 0, revenue: 0 };
+      agg.popular[p.name].portions += Number(p.portions || 0);
+      agg.popular[p.name].revenue += Number(p.revenue || 0);
+    }
+
+    for (const w of (d.waiters || [])) {
+      if (!agg.waiters[w.name]) agg.waiters[w.name] = { name: w.name, checks: 0, revenue: 0 };
+      agg.waiters[w.name].checks += Number(w.checks || 0);
+      agg.waiters[w.name].revenue += Number(w.revenue || 0);
+    }
+
+    if (d.ai_text) agg.ai_text = d.ai_text;
+  }
+
+  agg.kpi.avg_check = agg.kpi.checks > 0 ? Math.round(agg.kpi.revenue / agg.kpi.checks) : 0;
+  return agg;
 }
 
 function render() {
-  const days = getFilteredDays();
-  if (!days.length) return;
-  const agg = aggregate(days);
+  if (allDays.length === 0) {
+    document.getElementById("subDate").textContent = "Панель управления · нет загруженных смен";
+    return;
+  }
 
-  const sub = currentMode === 'day'
-    ? 'Показатели за ' + days[0].date
-    : (currentMode === 'week'
-        ? 'Неделя: ' + days[0].date + ' — ' + days[days.length - 1].date + ' (' + days.length + ' дн.)'
-        : 'Месяц: ' + selectedDate.slice(0, 7) + ' (' + days.length + ' дн.)');
-  document.getElementById('periodSubtitle').textContent = sub;
+  let slice = [];
+  let label = "";
 
-  const hoursArr = Object.values(agg.hours).sort((a, b) => a.hour.localeCompare(b.hour));
-  const maxRev = Math.max(1, ...hoursArr.map(h => h.revenue));
+  if (currentMode === "day") {
+    const found = allDays.find(x => x.date === selectedDate) || allDays[allDays.length - 1];
+    selectedDate = found.date;
+    document.getElementById("dateSelect").value = selectedDate;
+    slice = [found];
+    label = formatHumanDate(found.date);
+  } else if (currentMode === "week") {
+    slice = allDays.slice(-7);
+    label = `за последние ${slice.length} дн. (${slice[0].date} — ${slice[slice.length - 1].date})`;
+  } else {
+    const activeMonth = (selectedDate || allDays[allDays.length - 1].date).slice(0, 7);
+    slice = allDays.filter(x => x.date.startsWith(activeMonth));
+    if (slice.length === 0) slice = allDays.slice(-30);
+    label = `месяц ${activeMonth} (${slice.length} дн.)`;
+  }
 
-  const dishList = Object.values(activeMenuTab === 'kitchen' ? agg.kitchen : agg.bar)
-    .sort((a, b) => b.revenue - a.revenue)
-    .slice(0, 15);
+  const snap = aggregateDays(slice, label);
+  activeSnapshot = snap;
 
-  const waitersList = Object.values(agg.waiters).sort((a, b) => b.revenue - a.revenue);
+  document.getElementById("subDate").textContent = `Панель управления · ${label}`;
+  document.getElementById("kpiRevenue").textContent = fmtMoney(snap.kpi.revenue);
+  document.getElementById("kpiChecks").textContent = snap.kpi.checks.toLocaleString("ru-RU");
+  document.getElementById("kpiAvg").textContent = fmtMoney(snap.kpi.avg_check);
+  document.getElementById("kpiGuests").textContent = snap.kpi.guests.toLocaleString("ru-RU");
 
-  document.getElementById('app').innerHTML = `
-    <div class="grid-4">
-      <div class="card"><div class="kpi-label">Выручка</div><div class="kpi-val" style="color:var(--turquoise)">${fmt(agg.revenue)}</div></div>
-      <div class="card"><div class="kpi-label">Чеков</div><div class="kpi-val">${fmtNum(agg.checks)}</div></div>
-      <div class="card"><div class="kpi-label">Средний чек</div><div class="kpi-val">${fmt(agg.avg)}</div></div>
-      <div class="card"><div class="kpi-label">Гости</div><div class="kpi-val">${fmtNum(agg.guests)}</div></div>
-    </div>
+  document.getElementById("payCards").textContent = fmtMoney(snap.payments.cards);
+  document.getElementById("payCash").textContent = fmtMoney(snap.payments.cash);
+  document.getElementById("payOther").textContent = fmtMoney(snap.payments.other);
+  document.getElementById("payDisc").textContent = fmtMoney(snap.payments.discounts);
 
-    <div class="grid-2">
-      <div class="card">
-        <div class="section-title">Оплаты и скидки</div>
-        <div class="pay-row"><span><span class="dot" style="background:var(--turquoise)"></span>Наличность</span><b>${fmt(agg.cash)}</b></div>
-        <div class="pay-row"><span><span class="dot" style="background:var(--blue)"></span>Кредитные карты</span><b>${fmt(agg.cards)}</b></div>
-        <div class="pay-row"><span><span class="dot" style="background:var(--orange)"></span>Неплательщики</span><b>${fmt(agg.other)}</b></div>
-        <div class="pay-row"><span><span class="dot" style="background:var(--red)"></span>Скидки</span><b>${fmt(agg.discounts)}</b></div>
-      </div>
+  const hoursArr = Object.values(snap.hours);
+  const maxH = Math.max(...hoursArr.map(h => h.revenue), 1);
+  const peak = hoursArr.reduce((best, cur) => cur.revenue > best.revenue ? cur : best, hoursArr[0]);
+  document.getElementById("hourlySub").textContent = peak && peak.revenue > 0
+    ? `Выручка по часам. Пик: ${peak.hour.slice(0,2)} — ${fmtMoney(peak.revenue)}`
+    : "Выручка по часам";
 
-      <div class="card">
-        <div class="section-title">Выручка по часам</div>
-        <div class="chart-bars">
-          ${hoursArr.length ? hoursArr.map(h => {const pct = Math.max(6, Math.round((h.revenue / maxRev) * 100));
-            return `<div class="bar-col" title="${h.hour}: ${fmt(h.revenue)}"><div class="bar-fill" style="height:${pct}%"></div><div class="bar-label">${h.hour.slice(0,2)}</div></div>`;
-          }).join('') : '<div style="color:var(--muted);font-size:0.85rem">Нет почасовых данных</div>'}
-        </div>
-      </div>
-    </div>
+  const barsEl = document.getElementById("hourlyBars");
+  barsEl.innerHTML = hoursArr.map(h => {
+    const pct = Math.round((h.revenue / maxH) * 100);
+    return `<div class="bar-col" title="${h.hour}: ${fmtMoney(h.revenue)} (${h.checks} чек.)">
+      <div class="bar-fill" style="height:${Math.max(pct, 2)}%"></div>
+      <div class="bar-lbl">${h.hour.slice(0,2)}</div>
+    </div>`;
+  }).join("");
 
-    <div class="grid-2">
-      <div class="card">
-        <div class="section-title">
-          <span>Топ продаж</span>
-          <div class="tabs" style="margin:0">
-            <button class="btn ${activeMenuTab === 'kitchen' ? 'active' : ''}" style="padding:4px 10px;font-size:0.78rem" onclick="setMenuTab('kitchen')">Кухня</button>
-            <button class="btn ${activeMenuTab === 'bar' ? 'active' : ''}" style="padding:4px 10px;font-size:0.78rem" onclick="setMenuTab('bar')">Бар</button>
-          </div>
-        </div>
-        ${dishList.length ? dishList.map(d => `
-          <div class="list-item">
-            <span>${d.name} <span style="color:var(--muted)">(${fmtNum(d.portions)} шт)</span></span>
-            <b>${fmt(d.revenue)}</b>
-          </div>
-        `).join('') : '<div style="color:var(--muted);font-size:0.85rem">Нет данных по позициям</div>'}
-      </div>
+  const catsArr = Object.values(snap.categories).sort((a, b) => b.revenue - a.revenue);
+  const totalCatRev = catsArr.reduce((s, c) => s + c.revenue, 0) || 1;
+  const maxCat = catsArr[0]?.revenue || 1;
+  document.getElementById("categoriesList").innerHTML = catsArr.length
+    ? catsArr.map(c => {
+        const share = Math.round((c.revenue / totalCatRev) * 100);const w = Math.round((c.revenue / maxCat) * 100);
+        return `<div class="cat-row">
+          <div class="cat-name">${c.name}</div>
+          <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${w}%"></div></div>
+          <div class="cat-val">${share}% · ${fmtShortK(c.revenue)}</div>
+        </div>`;
+      }).join("")
+    : `<div class="chart-sub">Нет данных по категориям</div>`;
 
-      <div class="card">
-        <div class="section-title">Официанты</div>
-        ${waitersList.length ? waitersList.map(w => `
-          <div class="list-item">
-            <span>${w.name}</span>
-            <b>${fmt(w.revenue)}</b>
-          </div>
-        `).join('') : '<div style="color:var(--muted);font-size:0.85rem">Нет данных по официантам</div>'}
-      </div>
-    </div>
+  const popArr = Object.values(snap.popular).sort((a, b) => b.revenue - a.revenue).slice(0, 10);
+  document.getElementById("popularList").innerHTML = popArr.length
+    ? popArr.map(p => `<div class="table-row">
+        <div>${p.name}</div>
+        <div class="num">${p.portions}</div>
+        <div class="num bold">${fmtMoney(p.revenue)}</div>
+      </div>`).join("")
+    : `<div class="chart-sub" style="padding-top:10px">Нет данных по блюдам</div>`;
 
-    ${agg.ai ? `<div class="ai-box"><div class="ai-title">Аналитика дня</div><div class="ai-text">${agg.ai}</div></div>` : ''}
-  `;
+  const waitArr = Object.values(snap.waiters).sort((a, b) => b.revenue - a.revenue);
+  document.getElementById("waitersList").innerHTML = waitArr.length
+    ? waitArr.map(w => {
+        const avg = w.checks > 0 ? Math.round(w.revenue / w.checks) : 0;
+        return `<div class="waiter-row">
+          <div>${w.name}</div>
+          <div class="num">${w.checks}</div>
+          <div class="num">${fmtMoney(avg)}</div>
+          <div class="num bold">${fmtMoney(w.revenue)}</div>
+        </div>`;
+      }).join("")
+    : `<div class="chart-sub" style="padding-top:10px">Нет данных по официантам</div>`;
+
+  const hallEl = document.getElementById("hallGrid");
+  let tablesHtml = "";
+  for (let i = 1; i <= 16; i++) {
+    tablesHtml += `<div class="table-box"><div class="t-num">${i}</div><div class="t-info">—</div></div>`;
+  }
+  hallEl.innerHTML = tablesHtml;
+
+  const aiEl = document.getElementById("aiOutput");
+  if (snap.ai_text) {
+    aiEl.textContent = snap.ai_text;
+  } else {
+    const topDish = popArr[0] ? `${popArr[0].name} (${popArr[0].portions} порц., ${fmtMoney(popArr[0].revenue)})` : "нет данных";const discShare = snap.kpi.revenue > 0 ? Math.round((snap.payments.discounts / snap.kpi.revenue) * 100) : 0;
+    aiEl.textContent =
+      `1. Итог периода (Аналитик): Выручка составила ${fmtMoney(snap.kpi.revenue)} при ${snap.kpi.checks} чеках и ${snap.kpi.guests} гостях. Средний чек — ${fmtMoney(snap.kpi.avg_check)}. Доля скидок: ${discShare}% (${fmtMoney(snap.payments.discounts)}).\n\n` +
+      `2. Кухня и бар (Шеф-повар): Лидер продаж — ${topDish}. Пиковая нагрузка приходится на ${peak ? peak.hour : "вечерние часы"} — убедитесь в полной заготовке топовых позиций перед пиком.\n\n` +
+      `3. Управление сменой: Контролируйте допродажу напитков и десертов к горячим блюдам для роста среднего чека без увеличения скидок.`;
+  }
 }
 
-init();
+async function loadData() {
+  const banner = document.getElementById("statusBanner");
+  banner.textContent = "Обновление данных из iiko / n8n...";
+  try {
+    const res = await fetch(WEBHOOK_URL + "?t=" + Date.now());
+    const json = await res.json();
+    allDays = parseRows(json);
+
+    const sel = document.getElementById("dateSelect");
+    sel.innerHTML = allDays.slice().reverse().map(d =>
+      `<option value="${d.date}">${d.date} · ${fmtMoney(d.kpi.revenue)}</option>`
+    ).join("");
+
+    if (allDays.length > 0 && !selectedDate) {
+      selectedDate = allDays[allDays.length - 1].date;
+    }
+    banner.textContent = `Загружено смен: ${allDays.length}`;
+    render();
+  } catch (err) {
+    banner.textContent = "Ошибка загрузки вебхука: " + err.message;
+  }
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentMode = btn.dataset.mode;
+    render();
+  });
+});
+
+document.getElementById("dateSelect").addEventListener("change", (e) => {
+  selectedDate = e.target.value;
+  currentMode = "day";
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === "day"));
+  render();
+});
+
+document.getElementById("btnTheme").addEventListener("click", () => {
+  document.body.classList.toggle("light");
+  document.getElementById("btnTheme").textContent = document.body.classList.contains("light") ? "☀" : "☾";
+});
+
+document.getElementById("btnReload").addEventListener("click", loadData);
+
+document.getElementById("btnCsv").addEventListener("click", () => {
+  if (!activeSnapshot) return;
+  const rows = [
+    ["Показатель", "Значение"],
+    ["Период", activeSnapshot.label],
+    ["Выручка", activeSnapshot.kpi.revenue],
+    ["Чеки", activeSnapshot.kpi.checks],
+    ["Средний чек", activeSnapshot.kpi.avg_check],
+    ["Гости", activeSnapshot.kpi.guests],
+    ["Банковские карты", activeSnapshot.payments.cards],
+    ["Наличность", activeSnapshot.payments.cash],
+    ["Без выручки", activeSnapshot.payments.other],
+    ["Скидки", activeSnapshot.payments.discounts]
+  ];
+  const csv = "\uFEFF" + rows.map(r => r.join(";")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `omut-report-${selectedDate || "period"}.csv`;
+  a.click();
+});
+
+loadData();
 </script>
 </body>
 </html>
