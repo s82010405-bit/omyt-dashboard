@@ -195,8 +195,22 @@ tr:last-child td { border-bottom: none; }
         <div class="kpi-card"><div class="kpi-label">Скидки</div><div class="kpi-value" id="pay-discounts">—</div></div>
       </div>
     </section>
+    <section class="section" id="withdrawals-section">
+      <h2 class="section-title">Изъятия из кассы</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Всего подтверждённых</div>
+          <div class="kpi-value" id="withdrawals-total">—</div>
+        </div>
+      </div>
+      <div id="withdrawals-placeholder" class="placeholder">Нет изъятий за период. Когда бот кассира записывает изъятия в таблицу «Расходы» со статусом approved, они появятся здесь.</div>
+      <table id="withdrawals-table" class="hidden">
+        <thead><tr><th>Дата</th><th>Категория</th><th class="text-right">Сумма</th><th>Статус</th></tr></thead>
+        <tbody id="withdrawals-container"></tbody>
+      </table>
+    </section>
     <section class="section" id="expenses-section">
-      <h2 class="section-title">Расходы наличными</h2>
+      <h2 class="section-title">Прочие расходы наличными</h2>
       <div style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;" id="expenses-summary"></div>
       <table>
         <thead><tr><th>Категория</th><th>Тип</th><th class="text-right">Сумма</th><th>Статус</th></tr></thead>
@@ -226,8 +240,7 @@ tr:last-child td { border-bottom: none; }
 </div>
 <div class="modal-overlay" id="orderModal">
   <div class="modal-content">
-    <button class="close-btn" onclick="closeModal('orderModal')">×</button>
-    <div class="modal-title" id="order-title">Заказ</div>
+    <button class="close-btn" onclick="closeModal('orderModal')">×</button><div class="modal-title" id="order-title">Заказ</div>
     <div class="modal-row"><span>Время:</span> <span id="order-time">—</span></div>
     <div class="modal-row"><span>Стол:</span> <span id="order-table">—</span></div>
     <div class="modal-row"><span>Официант:</span> <span id="order-waiter">—</span></div>
@@ -239,7 +252,8 @@ tr:last-child td { border-bottom: none; }
   </div>
 </div>
 <div class="modal-overlay" id="sourceModal">
-  <div class="modal-content"><button class="close-btn" onclick="closeModal('sourceModal')">×</button>
+  <div class="modal-content">
+    <button class="close-btn" onclick="closeModal('sourceModal')">×</button>
     <div class="modal-title">Источник данных</div>
     <div style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">URL вебхука n8n (JSON панели)</div>
     <input type="text" id="sourceUrlInput" class="search-input" placeholder="https://.../webhook/omut-data" style="margin-bottom:12px;">
@@ -251,8 +265,6 @@ var HISTORY = [];
 var CURRENT_PERIOD = 'day';
 var CURRENT_DATE_SELECTED = '';
 var CURRENT_AGG = null;
-var CURRENT_PREV = null;
-var CURRENT_DAY_OBJ = null;
 var currentMenuType = 'kitchen';
 var expanded = { kitchen: -1, bar: -1 };
 
@@ -277,15 +289,16 @@ function fmtMoney(n) {
   return new Intl.NumberFormat('ru-RU').format(v) + ' ₽';
 }
 function fmtChg(v) {
+  if (v === null || v === undefined) return '➖ нет данных для сравнения';
   var n = num(v, 0);
   if (n > 0) return '▲ ' + n + '% к прошлому периоду';
   if (n < 0) return '▼ ' + Math.abs(n) + '% к прошлому периоду';
-  return '0% к прошлому периоду';
+  return '➖ 0% к прошлому периоду';
 }
 function calcChg(a, b) {
-  if (b === undefined) return 0;
-  if (b === null) return 0;
-  if (b === 0) return 0;
+  if (b === undefined) return null;
+  if (b === null) return null;
+  if (b === 0) return null;
   return Math.round(((a - b) / b) * 1000) / 10;
 }
 function getSourceUrl() {
@@ -316,7 +329,6 @@ function closeModal(id) {
   var el = byId(id);
   if (el) el.classList.remove('active');
 }
-
 function parseRow(row) {
   if (!row) return null;
   if (typeof row !== 'object') return null;
@@ -346,7 +358,6 @@ function parseRow(row) {
   if (obj && obj.kpi) return obj;
   return null;
 }
-
 function extractList(json) {
   if (!json) return [];
   var arr = null;
@@ -373,16 +384,14 @@ function extractList(json) {
   for (var k in byDate) { if (byDate.hasOwnProperty(k)) res.push(byDate[k]); }
   return res;
 }
-
 function isNonEmptyDay(d) {
-  if (!d) return false;
-  if (!d.kpi) return false;var rev = num(d.kpi.revenue, 0);
+  if (!d) return false;if (!d.kpi) return false;
+  var rev = num(d.kpi.revenue, 0);
   var chk = num(d.kpi.checks, 0);
   if (rev > 0) return true;
   if (chk > 0) return true;
   return false;
 }
-
 function fillDateSelect() {
   var sel = byId('date-select');
   if (!sel) return;
@@ -400,7 +409,6 @@ function fillDateSelect() {
     sel.appendChild(opt);
   }
 }
-
 function changeDate(date) {
   if (date === '') return;
   CURRENT_DATE_SELECTED = date;
@@ -408,14 +416,12 @@ function changeDate(date) {
   updatePeriodButtons();
   renderCurrent();
 }
-
 function changePeriod(period) {
   CURRENT_PERIOD = period;
   CURRENT_DATE_SELECTED = '';
   updatePeriodButtons();
   renderCurrent();
 }
-
 function updatePeriodButtons() {
   var ids = ['day', 'week', 'month'];
   for (var i = 0; i < ids.length; i++) {
@@ -425,7 +431,6 @@ function updatePeriodButtons() {
     else el.classList.remove('active');
   }
 }
-
 function loadData() {
   byId('loading').classList.remove('hidden');
   byId('content').classList.add('hidden');
@@ -460,7 +465,6 @@ function loadData() {
   }
   return res;
 }
-
 function sumDayList(list) {
   var agg = {
     date: '',
@@ -486,6 +490,7 @@ function sumDayList(list) {
   var kitchenMap = {};
   var barMap = {};
   var waitersMap = {};
+  var expensesAll = [];
 
   for (var i = 0; i < list.length; i++) {
     var d = list[i];
@@ -498,6 +503,16 @@ function sumDayList(list) {
     cards += num(p.cards, 0);
     other += num(p.other, 0);
     disc += num(d.discounts, 0);
+
+    if (Array.isArray(d.expenses)) {
+      for (var ei = 0; ei < d.expenses.length; ei++) {
+        var eObj = d.expenses[ei];
+        var copy = {};
+        for (var ek in eObj) { if (eObj.hasOwnProperty(ek)) copy[ek] = eObj[ek]; }
+        copy.date = d.date;
+        expensesAll.push(copy);
+      }
+    }
 
     if (d.hourly && Array.isArray(d.hourly.data)) {
       for (var h = 0; h < d.hourly.data.length; h++) {
@@ -563,8 +578,7 @@ function sumDayList(list) {
         if (d.revenue > 0) d.margin = Math.round(((d.revenue - d.cost) / d.revenue) * 100);
         else d.margin = 0;
         dishes.push(d);
-      }
-      dishes.sort(function(a, b) { return b.revenue - a.revenue; });
+      }dishes.sort(function(a, b) { return b.revenue - a.revenue; });
       res.push({ name: cat.name, dishes: dishes });
     }
     return res;
@@ -574,7 +588,8 @@ function sumDayList(list) {
   for (var hk in hourlyMap) { if (hourlyMap.hasOwnProperty(hk)) hKeys.push(hk); }
   hKeys.sort();
   var hArr = [];
-  var maxH = 10;for (var hi = 0; hi < hKeys.length; hi++) {
+  var maxH = 10;
+  for (var hi = 0; hi < hKeys.length; hi++) {
     var hb = hourlyMap[hKeys[hi]];
     var hrev = Math.round(hb.revenue);
     var havg = hb.checks > 0 ? Math.round(hrev / hb.checks) : 0;
@@ -600,6 +615,7 @@ function sumDayList(list) {
   agg.waiters = wArr;
   agg.payments = { cash: Math.round(cash), cards: Math.round(cards), other: Math.round(other) };
   agg.discounts = Math.round(disc);
+  agg.expenses = expensesAll;
 
   var last = list[list.length - 1];
   agg.date = last.date;
@@ -609,11 +625,9 @@ function sumDayList(list) {
   agg.reviews = Array.isArray(last.reviews) ? last.reviews : [];
   agg.orders = last.orders ? last.orders : null;
   agg.hall = last.hall ? last.hall : null;
-  agg.expenses = Array.isArray(last.expenses) ? last.expenses : [];
 
   return agg;
 }
-
 function findSelectedDay() {
   if (CURRENT_DATE_SELECTED !== '') {
     for (var i = 0; i < HISTORY.length; i++) {
@@ -627,7 +641,6 @@ function findSelectedDay() {
   }
   return ne[ne.length - 1];
 }
-
 function getPrevDay(date) {
   var ne = getNonEmptyList();
   var prev = null;
@@ -639,7 +652,6 @@ function getPrevDay(date) {
   }
   return prev;
 }
-
 function renderCurrent() {
   var ne = getNonEmptyList();
   var agg = null;
@@ -668,27 +680,26 @@ function renderCurrent() {
     var prev7 = ne.slice(-14, -7);
     agg = sumDayList(last7);
     if (prev7.length > 0) prevAgg = sumDayList(prev7);
-    byId('date-text').innerText = 'Панель управления • последние 7 дней';
+    byId('date-text').innerText = 'Панель управления • последние 7 дней (сумма)';
   } else if (CURRENT_PERIOD === 'month') {
     var last30 = ne.slice(-30);
     var prev30 = ne.slice(-60, -30);
     agg = sumDayList(last30);
     if (prev30.length > 0) prevAgg = sumDayList(prev30);
-    byId('date-text').innerText = 'Панель управления • последние 30 дней';
+    byId('date-text').innerText = 'Панель управления • последние 30 дней (сумма)';
   }
 
   if (!agg) return;
-  CURRENT_AGG = agg;
-  CURRENT_PREV = prevAgg;
-  render(agg, prevAgg);
+  CURRENT_AGG = agg;render(agg, prevAgg);
 }
-
 function render(data, prev) {
   var kpi = data.kpi ? data.kpi : {};
   var rev = num(kpi.revenue, 0);
   var chk = num(kpi.checks, 0);
   var avg = num(kpi.avg_check, 0);
-  var gst = num(kpi.guests, 0);var revChg = 0, chkChg = 0, avgChg = 0, gstChg = 0;
+  var gst = num(kpi.guests, 0);
+
+  var revChg = null, chkChg = null, avgChg = null, gstChg = null;
   if (prev && prev.kpi) {
     revChg = calcChg(rev, num(prev.kpi.revenue, 0));
     chkChg = calcChg(chk, num(prev.kpi.checks, 0));
@@ -712,19 +723,18 @@ function render(data, prev) {
   renderOrders(data);
   renderWaiters(data);
   renderPayments(data);
+  renderWithdrawals(data);
   renderExpenses(data);
   renderAI(data);
   renderReviews(data);
 }
-
 function setChg(id, val) {
   var el = byId(id);
   if (!el) return;
   el.innerText = fmtChg(val);
-  if (val < 0) el.classList.add('neg');
+  if (val !== null && val !== undefined && val < 0) el.classList.add('neg');
   else el.classList.remove('neg');
 }
-
 function renderChart(data) {
   var chart = byId('chart-container');
   chart.innerHTML = '';
@@ -753,7 +763,6 @@ function renderChart(data) {
     chart.appendChild(wrap);
   }
 }
-
 function renderMenuByData(data) {
   var sec = byId('menu-section');
   if (!data.menu) { sec.classList.add('hidden'); return; }
@@ -764,7 +773,6 @@ function renderMenuByData(data) {
   sec.classList.remove('hidden');
   renderMenu(currentMenuType);
 }
-
 function renderMenu(type) {
   if (!CURRENT_AGG) return;
   if (!CURRENT_AGG.menu) return;
@@ -792,15 +800,15 @@ function renderMenu(type) {
   cont.innerHTML = '';
   if (cats.length === 0) {
     cont.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem;">Нет данных по меню</div>';
-    return;
-  }
+    return;}
   for (var ci = 0; ci < cats.length; ci++) {
     var cat = cats[ci];
     var all = cat.dishes ? cat.dishes : [];
     if (!Array.isArray(all)) all = [];
     var catRev = 0, catCost = 0;
     for (var k = 0; k < all.length; k++) {
-      catRev += num(all[k].revenue, 0);catCost += num(all[k].cost, 0);
+      catRev += num(all[k].revenue, 0);
+      catCost += num(all[k].cost, 0);
     }
     var catMargin = 0;
     if (catRev > 0) catMargin = Math.round(((catRev - catCost) / catRev) * 100);
@@ -843,7 +851,6 @@ function renderMenu(type) {
       '</div>';
   }
 }
-
 function switchMenu(type, btn) {
   currentMenuType = type;
   var btns = document.querySelectorAll('.menu-btn');
@@ -851,13 +858,11 @@ function switchMenu(type, btn) {
   if (btn) btn.classList.add('active');
   renderMenu(type);
 }
-
 function toggleCategory(type, idx) {
   if (expanded[type] === idx) expanded[type] = -1;
   else expanded[type] = idx;
   renderMenu(currentMenuType);
 }
-
 function renderPopular(data) {
   var cont = byId('popular-container');
   cont.innerHTML = '';
@@ -888,7 +893,6 @@ function renderPopular(data) {
       '<td class="text-right">' + fmtMoney(arr[i].revenue) + '</td></tr>';
   }
 }
-
 function renderHall(data) {
   var ph = byId('hall-placeholder');
   var cont = byId('hall-container');
@@ -904,21 +908,20 @@ function renderHall(data) {
     ' из ' + num(data.hall.totalTables, 0) + ' столов • ' +
     num(data.hall.guests, 0) + ' гостей';
   cont.innerHTML = '';
-  var tables = data.hall.tables ? data.hall.tables : [];
-  if (!Array.isArray(tables)) tables = [];
+  var tables = data.hall.tables ? data.hall.tables : [];if (!Array.isArray(tables)) tables = [];
   for (var i = 0; i < tables.length; i++) {
     var t = tables[i];
     var st = txt(t.status, 'free');
     var box = document.createElement('div');
     box.className = 'table-box ' + st;
-    var gText = '—';if (st === 'occupied') gText = num(t.guests, 0) + ' гостя';
+    var gText = '—';
+    if (st === 'occupied') gText = num(t.guests, 0) + ' гостя';
     if (st === 'reserved') gText = 'бронь';
     box.innerHTML = '<div>' + t.id + '</div><div class="table-guests">' + gText + '</div>';
     box.onclick = (function(tableObj) { return function() { onTableClick(tableObj); }; })(t);
     cont.appendChild(box);
   }
 }
-
 function onTableClick(t) {
   var st = txt(t.status, 'free');
   if (st === 'free') { alert('Стол ' + t.id + ' свободен'); return; }
@@ -931,7 +934,6 @@ function onTableClick(t) {
   }
   alert('Для стола ' + t.id + ' заказ не загружен');
 }
-
 function renderOrders(data) {
   var ph = byId('orders-placeholder');
   var tbl = byId('orders-table');
@@ -961,7 +963,6 @@ function renderOrders(data) {
     cont.appendChild(tr);
   }
 }
-
 function renderWaiters(data) {
   var cont = byId('waiters-container');
   cont.innerHTML = '';
@@ -979,7 +980,6 @@ function renderWaiters(data) {
       '<td class="text-right">' + fmtMoney(w.avg) + '</td></tr>';
   }
 }
-
 function renderPayments(data) {
   var p = data.payments ? data.payments : {};
   byId('pay-cash').innerText = fmtMoney(p.cash);
@@ -987,23 +987,67 @@ function renderPayments(data) {
   byId('pay-other').innerText = fmtMoney(p.other);
   byId('pay-discounts').innerText = fmtMoney(data.discounts);
 }
-
+function renderWithdrawals(data) {
+  var sec = byId('withdrawals-section');
+  var arr = data.expenses ? data.expenses : [];
+  if (!Array.isArray(arr)) arr = [];
+  var filtered = [];
+  var totalApproved = 0;
+  for (var i = 0; i < arr.length; i++) {
+    var e = arr[i];
+    var type = txt(e.type, '').toLowerCase();
+    if (type.indexOf('изъят') !== -1 || type.indexOf('инкассац') !== -1 || type.indexOf('касса') !== -1) {
+      filtered.push(e);
+      if (txt(e.status, '') === 'approved') totalApproved += num(e.amount, 0);
+    }
+  }
+  if (filtered.length === 0) {
+    sec.classList.add('hidden');
+    return;
+  }
+  sec.classList.remove('hidden');
+  byId('withdrawals-total').innerText = fmtMoney(totalApproved);
+  var ph = byId('withdrawals-placeholder');
+  if (ph) ph.classList.add('hidden');
+  var tbl = byId('withdrawals-table');
+  if (tbl) tbl.classList.remove('hidden');
+  var cont = byId('withdrawals-container');cont.innerHTML = '';
+  for (var j = 0; j < filtered.length; j++) {
+    var e = filtered[j];
+    var st = txt(e.status, 'pending');
+    var label = 'Ожидает';
+    var cls = 'pending';
+    if (st === 'approved') { label = 'Подтверждено'; cls = 'approved'; }
+    if (st === 'rejected') { label = 'Отклонено'; cls = 'rejected'; }
+    cont.innerHTML += '<tr><td>' + txt(e.date, '—') + '</td>' +
+      '<td>' + txt(e.category, '—') + '</td>' +
+      '<td class="text-right">' + fmtMoney(e.amount) + '</td>' +
+      '<td><span class="expense-status ' + cls + '">' + label + '</span></td></tr>';
+  }
+}
 function renderExpenses(data) {
   var sec = byId('expenses-section');
   var arr = data.expenses ? data.expenses : [];
   if (!Array.isArray(arr)) arr = [];
-  if (arr.length === 0) { sec.classList.add('hidden'); return; }
-  sec.classList.remove('hidden');
-  var op = 0, salary = 0, collection = 0;
-  var cont = byId('expenses-container');
-  cont.innerHTML = '';
+  var filtered = [];
+  var op = 0, salary = 0;
   for (var i = 0; i < arr.length; i++) {
     var e = arr[i];
+    var type = txt(e.type, 'Расход').toLowerCase();
+    if (type.indexOf('изъят') !== -1 || type.indexOf('инкассац') !== -1 || type.indexOf('касса') !== -1) continue;
+    filtered.push(e);
+    var amount = num(e.amount, 0);
+    if (type.indexOf('зарплат') !== -1) salary += amount;
+    else op += amount;
+  }
+  if (filtered.length === 0) { sec.classList.add('hidden'); return; }
+  sec.classList.remove('hidden');
+  var cont = byId('expenses-container');
+  cont.innerHTML = '';
+  for (var j = 0; j < filtered.length; j++) {
+    var e = filtered[j];
     var type = txt(e.type, 'Расход');
     var amount = num(e.amount, 0);
-    if (type === 'Инкассация') collection += amount;
-    else if (type === 'Зарплата') salary += amount;
-    else op += amount;
     var st = txt(e.status, 'pending');
     var label = 'Ожидает';
     var cls = 'pending';
@@ -1013,15 +1057,12 @@ function renderExpenses(data) {
       '<td class="text-right">' + fmtMoney(amount) + '</td>' +
       '<td><span class="expense-status ' + cls + '">' + label + '</span></td></tr>';
   }
-  byId('expenses-summary').innerText = 'Операционные: ' + fmtMoney(op) +' · Зарплата: ' + fmtMoney(salary) +
-    ' · Изъятия: ' + fmtMoney(collection);
+  byId('expenses-summary').innerText = 'Операционные: ' + fmtMoney(op) + ' · Зарплата: ' + fmtMoney(salary);
 }
-
 function renderAI(data) {
   byId('weather-text').innerText = txt(data.weather, '');
   byId('ai-text').innerText = txt(data.ai, 'Нет данных от ИИ');
 }
-
 function renderReviews(data) {
   byId('rating-text').innerText = '★ ' + num(data.rating, 0);
   var cont = byId('reviews-container');
@@ -1042,7 +1083,6 @@ function renderReviews(data) {
       '<div class="review-text">"' + r.text + '"</div></div>';
   }
 }
-
 function showHourDetails(h) {
   if (h.revenue === undefined) {
     alert('Детальные данные за час недоступны');
@@ -1055,7 +1095,6 @@ function showHourDetails(h) {
   byId('modal-top-dish').innerText = txt(h.topDish, '—');
   byId('hourModal').classList.add('active');
 }
-
 function showOrderDetails(order) {
   if (!order) return;
   byId('order-title').innerText = 'Заказ #' + txt(order.id, '');
@@ -1069,8 +1108,7 @@ function showOrderDetails(order) {
   var total = 0;
   for (var i = 0; i < items.length; i++) {
     var it = items[i];
-    var sum = num(it.sum, 0);
-    total += sum;
+    var sum = num(it.sum, 0);total += sum;
     itemsEl.innerHTML += '<div class="order-item">' +
       '<span class="order-item-name">' + it.name + '</span>' +
       '<span class="order-item-qty">' + num(it.qty, 0) + ' × ' + fmtMoney(it.price) + '</span>' +
@@ -1083,7 +1121,6 @@ function showOrderDetails(order) {
   byId('order-total').innerText = fmtMoney(total);
   byId('orderModal').classList.add('active');
 }
-
 function downloadCSV() {
   if (!CURRENT_AGG) { alert('Данных нет'); return; }
   var d = CURRENT_AGG;
@@ -1118,7 +1155,8 @@ function downloadCSV() {
         for (var c = 0; c < cats.length; c++) {
           var ds = cats[c].dishes ? cats[c].dishes : [];
           if (Array.isArray(ds)) {
-            for (var j = 0; j < ds.length; j++) {lines.push(cats[c].name + ';' + ds[j].name + ';' + num(ds[j].portions, 0) + ';' +
+            for (var j = 0; j < ds.length; j++) {
+              lines.push(cats[c].name + ';' + ds[j].name + ';' + num(ds[j].portions, 0) + ';' +
                 num(ds[j].revenue, 0) + ';' + num(ds[j].cost, 0) + ';' + num(ds[j].margin, 0));
             }
           }
@@ -1137,7 +1175,6 @@ function downloadCSV() {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
-
 (function attach() {
   var overlays = document.querySelectorAll('.modal-overlay');
   for (var i = 0; i < overlays.length; i++) {
@@ -1146,7 +1183,6 @@ function downloadCSV() {
     });
   }
 })();
-
 loadData();
 </script>
 </body>
