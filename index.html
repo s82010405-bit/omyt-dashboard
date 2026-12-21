@@ -26,6 +26,9 @@ h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .btn { background: var(--card-bg); color: var(--text-main); border: 1px solid #333; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; }
 .btn-green { background: var(--accent-turquoise); color: #000; border: none; font-weight: 600; }
+.period-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.period-btn { background: #2a2a2a; border: 1px solid #333; color: var(--text-muted); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 600; }
+.period-btn.active { background: var(--accent-turquoise); color: #000; border-color: var(--accent-turquoise); }
 .date-select { background: #161616; border: 1px solid #333; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 0.9rem; }
 .section { background: var(--card-bg); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
 .section-title { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; font-weight: 600; }
@@ -35,6 +38,7 @@ h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
 .kpi-label { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 4px; }
 .kpi-value { font-size: 1.8rem; font-weight: 700; }
 .kpi-change { color: var(--accent-turquoise); font-size: 0.85rem; margin-top: 4px; }
+.kpi-change.neg { color: var(--danger-red); }
 .chart-wrapper { position: relative; height: 220px; margin-top: 20px; }
 .chart-y-axis { position: absolute; left: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; color: var(--text-muted); font-size: 0.7rem; width: 30px; }
 .chart-container { margin-left: 35px; height: 100%; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid #333; padding-bottom: 5px; }
@@ -45,10 +49,10 @@ h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
 .menu-switch { display: flex; gap: 8px; margin-bottom: 15px; }
 .menu-btn { flex: 1; background: #2a2a2a; border: 1px solid #333; color: var(--text-muted); padding: 10px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 600; }
 .menu-btn.active { background: var(--accent-turquoise); color: #000; border-color: var(--accent-turquoise); }
-.menu-summary { display: flex; justify-content: space-between; background: #161616; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 0.9rem; }
-.menu-summary span:first-child { color: var(--text-muted); }
+.menu-summary { display: flex; justify-content: space-between; background: #161616; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 0.9rem; }.menu-summary span:first-child { color: var(--text-muted); }
 .search-input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #333; background: #161616; color: #fff; font-size: 0.9rem; margin-bottom: 12px; }
-.category-card { background: #2a2a2a; border-radius: 8px; margin-bottom: 8px; overflow: hidden; }.category-header { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+.category-card { background: #2a2a2a; border-radius: 8px; margin-bottom: 8px; overflow: hidden; }
+.category-header { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
 .category-header:hover { background: #333; }
 .category-right { display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 0.85rem; color: var(--text-muted); }
 .margin-pill { font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
@@ -88,12 +92,13 @@ tr:last-child td { border-bottom: none; }
 .expense-status.approved { background: rgba(0,210,160,0.15); color: var(--accent-turquoise); }
 .expense-status.pending { background: rgba(241,196,15,0.15); color: var(--warning-yellow); }
 .expense-status.rejected { background: rgba(244,67,54,0.15); color: var(--danger-red); }
+.placeholder { color: var(--text-muted); font-size: 0.85rem; padding: 10px 0; }
 .hidden { display: none; }
 .loading { text-align: center; color: var(--text-muted); margin-top: 50px; }
-.error-banner { background: rgba(244,67,54,0.15); border: 1px solid var(--danger-red); border-radius: 12px; padding: 16px; margin-bottom: 20px; font-size: 0.9rem; }
-.error-banner button { margin-top: 10px; }
+.error-banner { background: rgba(244,67,54,0.15); border: 1px solid var(--danger-red); border-radius: 12px; padding: 16px; margin-bottom: 20px; font-size: 0.9rem; }.error-banner button { margin-top: 10px; }
 .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
-.modal-overlay.active { opacity: 1; pointer-events: auto; }.modal-content { background: var(--card-bg); width: 90%; max-width: 420px; padding: 20px; border-radius: 12px; border: 1px solid var(--accent-turquoise); position: relative; max-height: 85vh; overflow-y: auto; }
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+.modal-content { background: var(--card-bg); width: 90%; max-width: 420px; padding: 20px; border-radius: 12px; border: 1px solid var(--accent-turquoise); position: relative; max-height: 85vh; overflow-y: auto; }
 .close-btn { position: absolute; top: 10px; right: 15px; background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
 .modal-title { font-size: 1.2rem; color: var(--accent-turquoise); margin-bottom: 15px; font-weight: bold; }
 .modal-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.95rem; }
@@ -121,11 +126,16 @@ tr:last-child td { border-bottom: none; }
           <div class="subtitle" id="date-text">Панель управления</div>
         </div>
         <div class="btn-row">
-          <select id="date-select" class="date-select" onchange="changeDate(this.value)"></select>
           <button class="btn" onclick="loadData()">Обновить</button>
           <button class="btn" onclick="openSourceModal()">Источники</button>
           <button class="btn btn-green" onclick="downloadCSV()">Скачать отчёт (CSV)</button>
         </div>
+      </div>
+      <div class="period-row">
+        <button class="period-btn active" id="period-day" onclick="changePeriod('day')">Сегодня</button>
+        <button class="period-btn" id="period-week" onclick="changePeriod('week')">Неделя</button>
+        <button class="period-btn" id="period-month" onclick="changePeriod('month')">Месяц</button>
+        <select id="date-select" class="date-select" onchange="changeDate(this.value)"></select>
       </div>
     </header>
     <section class="section">
@@ -162,17 +172,19 @@ tr:last-child td { border-bottom: none; }
         <tbody id="popular-container"></tbody>
       </table>
     </section>
-    <section class="section" id="hall-section">
-      <h2 class="section-title">Зал сейчас <span style="font-size:0.7rem; text-transform:none; color:#888;">(нажмите на стол)</span></h2>
-      <div style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px;" id="hall-status"></div>
-      <div class="hall-grid" id="hall-container"></div>
-    </section>
     <section class="section" id="orders-section">
       <h2 class="section-title">Последние заказы <span style="font-size:0.7rem; text-transform:none; color:#888;">(нажмите на заказ)</span></h2>
-      <table><thead><tr><th>№</th><th>Время</th><th>Стол</th><th class="text-right">Официант</th></tr></thead><tbody id="orders-container"></tbody></table>
+      <div id="orders-placeholder" class="placeholder">Заказы не загружены: нужен запрос к Orders API iiko в цепочке сбора.</div>
+      <table id="orders-table" class="hidden"><thead><tr><th>№</th><th>Время</th><th>Стол</th><th class="text-right">Официант</th></tr></thead><tbody id="orders-container"></tbody></table>
+    </section><section class="section" id="hall-section">
+      <h2 class="section-title">Зал сейчас <span style="font-size:0.7rem; text-transform:none; color:#888;">(нажмите на стол)</span></h2>
+      <div style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px;" id="hall-status"></div>
+      <div id="hall-placeholder" class="placeholder">Карта зала не загружена: нужен запрос к Orders API iiko в цепочке сбора.</div>
+      <div class="hall-grid" id="hall-container"></div>
     </section>
     <section class="section">
-      <h2 class="section-title">Эффективность официантов</h2><table><thead><tr><th>Имя</th><th class="text-right">Выручка</th><th class="text-right">Чеки</th><th class="text-right">Ср. чек</th></tr></thead><tbody id="waiters-container"></tbody></table>
+      <h2 class="section-title">Эффективность официантов</h2>
+      <table><thead><tr><th>Имя</th><th class="text-right">Выручка</th><th class="text-right">Чеки</th><th class="text-right">Ср. чек</th></tr></thead><tbody id="waiters-container"></tbody></table>
     </section>
     <section class="section" id="payments-section">
       <h2 class="section-title">Оплаты и скидки</h2>
@@ -227,8 +239,7 @@ tr:last-child td { border-bottom: none; }
   </div>
 </div>
 <div class="modal-overlay" id="sourceModal">
-  <div class="modal-content">
-    <button class="close-btn" onclick="closeModal('sourceModal')">×</button>
+  <div class="modal-content"><button class="close-btn" onclick="closeModal('sourceModal')">×</button>
     <div class="modal-title">Источник данных</div>
     <div style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">URL вебхука n8n (JSON панели)</div>
     <input type="text" id="sourceUrlInput" class="search-input" placeholder="https://.../webhook/omut-data" style="margin-bottom:12px;">
@@ -237,13 +248,15 @@ tr:last-child td { border-bottom: none; }
 </div>
 <script>var DEFAULT_URL = 'https://179.252.208.226.sslip.io/webhook/omut-data';
 var HISTORY = [];
-var CURRENT = null;
-var CURRENT_DATE = '';
+var CURRENT_PERIOD = 'day';
+var CURRENT_DATE_SELECTED = '';
+var CURRENT_AGG = null;
+var CURRENT_PREV = null;
+var CURRENT_DAY_OBJ = null;
 var currentMenuType = 'kitchen';
 var expanded = { kitchen: -1, bar: -1 };
 
 function byId(id) { return document.getElementById(id); }
-
 function num(v, d) {
   if (v === undefined) return d;
   if (v === null) return d;
@@ -259,20 +272,15 @@ function txt(v, d) {
   if (s === '') return d;
   return s;
 }
-function pick(x, d) {
-  if (x === undefined) return d;
-  if (x === null) return d;
-  return x;
-}
 function fmtMoney(n) {
   var v = num(n, 0);
   return new Intl.NumberFormat('ru-RU').format(v) + ' ₽';
 }
 function fmtChg(v) {
   var n = num(v, 0);
-  if (n > 0) return '▲ ' + n + '% к прошлому дню';
-  if (n < 0) return '▼ ' + Math.abs(n) + '% к прошлому дню';
-  return '0% к прошлому дню';
+  if (n > 0) return '▲ ' + n + '% к прошлому периоду';
+  if (n < 0) return '▼ ' + Math.abs(n) + '% к прошлому периоду';
+  return '0% к прошлому периоду';
 }
 function calcChg(a, b) {
   if (b === undefined) return 0;
@@ -366,41 +374,56 @@ function extractList(json) {
   return res;
 }
 
-function findByDate(date) {
-  for (var i = 0; i < HISTORY.length; i++) {if (HISTORY[i].date === date) return HISTORY[i];
-  }
-  return null;
-}
-function findPrev(date) {
-  var prev = null;
-  for (var i = 0; i < HISTORY.length; i++) {
-    if (HISTORY[i].date < date) {
-      if (prev === null) prev = HISTORY[i];
-      else if (HISTORY[i].date > prev.date) prev = HISTORY[i];
-    }
-  }
-  return prev;
+function isNonEmptyDay(d) {
+  if (!d) return false;
+  if (!d.kpi) return false;var rev = num(d.kpi.revenue, 0);
+  var chk = num(d.kpi.checks, 0);
+  if (rev > 0) return true;
+  if (chk > 0) return true;
+  return false;
 }
 
 function fillDateSelect() {
   var sel = byId('date-select');
   if (!sel) return;
   sel.innerHTML = '';
+  var opt0 = document.createElement('option');
+  opt0.value = '';
+  opt0.text = 'Выбрать дату';
+  sel.appendChild(opt0);
   for (var i = HISTORY.length - 1; i >= 0; i--) {
     var d = HISTORY[i].date;
     var opt = document.createElement('option');
     opt.value = d;
     opt.text = d;
-    if (d === CURRENT_DATE) opt.selected = true;
+    if (d === CURRENT_DATE_SELECTED) opt.selected = true;
     sel.appendChild(opt);
   }
 }
 
 function changeDate(date) {
-  if (!findByDate(date)) return;
-  CURRENT_DATE = date;
-  localStorage.setItem('omut_selected_date', date);
+  if (date === '') return;
+  CURRENT_DATE_SELECTED = date;
+  CURRENT_PERIOD = 'day';
+  updatePeriodButtons();
   renderCurrent();
+}
+
+function changePeriod(period) {
+  CURRENT_PERIOD = period;
+  CURRENT_DATE_SELECTED = '';
+  updatePeriodButtons();
+  renderCurrent();
+}
+
+function updatePeriodButtons() {
+  var ids = ['day', 'week', 'month'];
+  for (var i = 0; i < ids.length; i++) {
+    var el = byId('period-' + ids[i]);
+    if (!el) continue;
+    if (ids[i] === CURRENT_PERIOD) el.classList.add('active');
+    else el.classList.remove('active');
+  }
 }
 
 function loadData() {
@@ -423,57 +446,264 @@ function loadData() {
       return 0;
     });
     HISTORY = list;
-    var saved = localStorage.getItem('omut_selected_date');
-    var useDate = '';
-    if (saved) {
-      if (findByDate(saved)) useDate = saved;
-    }
-    if (useDate === '') useDate = HISTORY[HISTORY.length - 1].date;
-    CURRENT_DATE = useDate;
     fillDateSelect();
-    renderCurrent();
     byId('loading').classList.add('hidden');
     byId('content').classList.remove('hidden');
+    renderCurrent();
   }).catch(function(e) {
     showError('Не удалось загрузить данные: ' + e.message);
   });
+}function getNonEmptyList() {
+  var res = [];
+  for (var i = 0; i < HISTORY.length; i++) {
+    if (isNonEmptyDay(HISTORY[i])) res.push(HISTORY[i]);
+  }
+  return res;
+}
+
+function sumDayList(list) {
+  var agg = {
+    date: '',
+    kpi: { revenue: 0, checks: 0, avg_check: 0, guests: 0 },
+    hourly: { max: 10, data: [] },
+    menu: { kitchen: [], bar: [] },
+    waiters: [],
+    payments: { cash: 0, cards: 0, other: 0 },
+    discounts: 0,
+    ai: '',
+    weather: '',
+    rating: 0,
+    reviews: [],
+    orders: null,
+    hall: null,
+    expenses: []
+  };
+  if (!list || list.length === 0) return agg;
+
+  var rev = 0, chk = 0, gst = 0, disc = 0;
+  var cash = 0, cards = 0, other = 0;
+  var hourlyMap = {};
+  var kitchenMap = {};
+  var barMap = {};
+  var waitersMap = {};
+
+  for (var i = 0; i < list.length; i++) {
+    var d = list[i];
+    var k = d.kpi ? d.kpi : {};
+    rev += num(k.revenue, 0);
+    chk += num(k.checks, 0);
+    gst += num(k.guests, 0);
+    var p = d.payments ? d.payments : {};
+    cash += num(p.cash, 0);
+    cards += num(p.cards, 0);
+    other += num(p.other, 0);
+    disc += num(d.discounts, 0);
+
+    if (d.hourly && Array.isArray(d.hourly.data)) {
+      for (var h = 0; h < d.hourly.data.length; h++) {
+        var hr = d.hourly.data[h];
+        var key = hr.hour;
+        if (!hourlyMap[key]) hourlyMap[key] = { hour: key, revenue: 0, checks: 0, topDish: hr.topDish };
+        hourlyMap[key].revenue += num(hr.revenue, 0);
+        hourlyMap[key].checks += num(hr.checks, 0);
+        if (!hourlyMap[key].topDish && hr.topDish) hourlyMap[key].topDish = hr.topDish;
+      }
+    }
+
+    if (d.menu) {
+      var types = ['kitchen', 'bar'];
+      for (var t = 0; t < types.length; t++) {
+        var target = types[t] === 'kitchen' ? kitchenMap : barMap;
+        var cats = d.menu[types[t]];
+        if (Array.isArray(cats)) {
+          for (var c = 0; c < cats.length; c++) {
+            var cat = cats[c];
+            var cname = cat.name;
+            if (!target[cname]) target[cname] = { name: cname, dishesMap: {} };
+            var ds = cat.dishes ? cat.dishes : [];
+            if (Array.isArray(ds)) {
+              for (var j = 0; j < ds.length; j++) {
+                var dish = ds[j];
+                var dname = dish.name;
+                if (!target[cname].dishesMap[dname]) {
+                  target[cname].dishesMap[dname] = { name: dname, portions: 0, revenue: 0, cost: 0, margin: 0 };
+                }
+                target[cname].dishesMap[dname].portions += num(dish.portions, 0);
+                target[cname].dishesMap[dname].revenue += num(dish.revenue, 0);
+                target[cname].dishesMap[dname].cost += num(dish.cost, 0);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if (Array.isArray(d.waiters)) {
+      for (var w = 0; w < d.waiters.length; w++) {
+        var wt = d.waiters[w];
+        if (!waitersMap[wt.name]) waitersMap[wt.name] = { name: wt.name, revenue: 0, checks: 0 };
+        waitersMap[wt.name].revenue += num(wt.revenue, 0);
+        waitersMap[wt.name].checks += num(wt.checks, 0);
+      }
+    }
+  }
+
+  function finalizeCats(map) {
+    var res = [];
+    for (var k in map) {
+      if (!map.hasOwnProperty(k)) continue;
+      var cat = map[k];
+      var dishes = [];
+      for (var dk in cat.dishesMap) {
+        if (!cat.dishesMap.hasOwnProperty(dk)) continue;
+        var d = cat.dishesMap[dk];
+        d.portions = Math.round(d.portions);
+        d.revenue = Math.round(d.revenue);
+        d.cost = Math.round(d.cost);
+        if (d.revenue > 0) d.margin = Math.round(((d.revenue - d.cost) / d.revenue) * 100);
+        else d.margin = 0;
+        dishes.push(d);
+      }
+      dishes.sort(function(a, b) { return b.revenue - a.revenue; });
+      res.push({ name: cat.name, dishes: dishes });
+    }
+    return res;
+  }
+
+  var hKeys = [];
+  for (var hk in hourlyMap) { if (hourlyMap.hasOwnProperty(hk)) hKeys.push(hk); }
+  hKeys.sort();
+  var hArr = [];
+  var maxH = 10;for (var hi = 0; hi < hKeys.length; hi++) {
+    var hb = hourlyMap[hKeys[hi]];
+    var hrev = Math.round(hb.revenue);
+    var havg = hb.checks > 0 ? Math.round(hrev / hb.checks) : 0;
+    var hh = Math.round(hrev / 1000);
+    if (hh > maxH) maxH = hh;
+    hArr.push({ hour: hb.hour, height: hh, revenue: hrev, checks: hb.checks, avg: havg, topDish: hb.topDish ? hb.topDish : '—' });
+  }
+
+  var wArr = [];
+  for (var wn in waitersMap) {
+    if (!waitersMap.hasOwnProperty(wn)) continue;
+    var w = waitersMap[wn];
+    wArr.push({ name: w.name, revenue: Math.round(w.revenue), checks: w.checks, avg: w.checks > 0 ? Math.round(w.revenue / w.checks) : 0 });
+  }
+  wArr.sort(function(a, b) { return b.revenue - a.revenue; });
+
+  agg.kpi.revenue = Math.round(rev);
+  agg.kpi.checks = chk;
+  agg.kpi.guests = gst;
+  agg.kpi.avg_check = chk > 0 ? Math.round(rev / chk) : 0;
+  agg.hourly = { max: Math.ceil(maxH / 10) * 10, data: hArr };
+  agg.menu = { kitchen: finalizeCats(kitchenMap), bar: finalizeCats(barMap) };
+  agg.waiters = wArr;
+  agg.payments = { cash: Math.round(cash), cards: Math.round(cards), other: Math.round(other) };
+  agg.discounts = Math.round(disc);
+
+  var last = list[list.length - 1];
+  agg.date = last.date;
+  agg.ai = last.ai ? last.ai : '';
+  agg.weather = last.weather ? last.weather : '';
+  agg.rating = last.rating ? last.rating : 0;
+  agg.reviews = Array.isArray(last.reviews) ? last.reviews : [];
+  agg.orders = last.orders ? last.orders : null;
+  agg.hall = last.hall ? last.hall : null;
+  agg.expenses = Array.isArray(last.expenses) ? last.expenses : [];
+
+  return agg;
+}
+
+function findSelectedDay() {
+  if (CURRENT_DATE_SELECTED !== '') {
+    for (var i = 0; i < HISTORY.length; i++) {
+      if (HISTORY[i].date === CURRENT_DATE_SELECTED) return HISTORY[i];
+    }
+  }
+  var ne = getNonEmptyList();
+  if (ne.length === 0) {
+    if (HISTORY.length > 0) return HISTORY[HISTORY.length - 1];
+    return null;
+  }
+  return ne[ne.length - 1];
+}
+
+function getPrevDay(date) {
+  var ne = getNonEmptyList();
+  var prev = null;
+  for (var i = 0; i < ne.length; i++) {
+    if (ne[i].date < date) {
+      if (prev === null) prev = ne[i];
+      else if (ne[i].date > prev.date) prev = ne[i];
+    }
+  }
+  return prev;
 }
 
 function renderCurrent() {
-  var cur = findByDate(CURRENT_DATE);
-  if (!cur) return;
-  CURRENT = cur;
-  var prev = findPrev(CURRENT_DATE);
-  render(cur, prev);
+  var ne = getNonEmptyList();
+  var agg = null;
+  var prevAgg = null;
+  var dayObj = null;
+
+  if (CURRENT_PERIOD === 'day') {
+    dayObj = findSelectedDay();
+    if (!dayObj) {
+      byId('date-text').innerText = 'Панель управления • нет данных';
+      return;
+    }
+    agg = sumDayList([dayObj]);
+    agg.orders = dayObj.orders ? dayObj.orders : null;
+    agg.hall = dayObj.hall ? dayObj.hall : null;
+    agg.ai = dayObj.ai ? dayObj.ai : '';
+    agg.weather = dayObj.weather ? dayObj.weather : '';
+    agg.rating = dayObj.rating ? dayObj.rating : 0;
+    agg.reviews = Array.isArray(dayObj.reviews) ? dayObj.reviews : [];
+    agg.expenses = Array.isArray(dayObj.expenses) ? dayObj.expenses : [];
+    var prevDay = getPrevDay(dayObj.date);
+    if (prevDay) prevAgg = sumDayList([prevDay]);
+    byId('date-text').innerText = 'Панель управления • ' + dayObj.date;
+  } else if (CURRENT_PERIOD === 'week') {
+    var last7 = ne.slice(-7);
+    var prev7 = ne.slice(-14, -7);
+    agg = sumDayList(last7);
+    if (prev7.length > 0) prevAgg = sumDayList(prev7);
+    byId('date-text').innerText = 'Панель управления • последние 7 дней';
+  } else if (CURRENT_PERIOD === 'month') {
+    var last30 = ne.slice(-30);
+    var prev30 = ne.slice(-60, -30);
+    agg = sumDayList(last30);
+    if (prev30.length > 0) prevAgg = sumDayList(prev30);
+    byId('date-text').innerText = 'Панель управления • последние 30 дней';
+  }
+
+  if (!agg) return;
+  CURRENT_AGG = agg;
+  CURRENT_PREV = prevAgg;
+  render(agg, prevAgg);
 }
 
 function render(data, prev) {
-  byId('date-text').innerText = 'Панель управления • ' + txt(data.date, '');
-
   var kpi = data.kpi ? data.kpi : {};
   var rev = num(kpi.revenue, 0);
   var chk = num(kpi.checks, 0);
   var avg = num(kpi.avg_check, 0);
-  var gst = num(kpi.guests, 0);
-
-  var revChg = num(kpi.rev_chg, 0);
-  var chkChg = num(kpi.chk_chg, 0);
-  var avgChg = num(kpi.avg_chg, 0);
-  var gstChg = num(kpi.gst_chg, 0);
-
-  if (revChg === 0 && prev && prev.kpi) revChg = calcChg(rev, num(prev.kpi.revenue, 0));
-  if (chkChg === 0 && prev && prev.kpi) chkChg = calcChg(chk, num(prev.kpi.checks, 0));
-  if (avgChg === 0 && prev && prev.kpi) avgChg = calcChg(avg, num(prev.kpi.avg_check, 0));
-  if (gstChg === 0 && prev && prev.kpi) gstChg = calcChg(gst, num(prev.kpi.guests, 0));
+  var gst = num(kpi.guests, 0);var revChg = 0, chkChg = 0, avgChg = 0, gstChg = 0;
+  if (prev && prev.kpi) {
+    revChg = calcChg(rev, num(prev.kpi.revenue, 0));
+    chkChg = calcChg(chk, num(prev.kpi.checks, 0));
+    avgChg = calcChg(avg, num(prev.kpi.avg_check, 0));
+    gstChg = calcChg(gst, num(prev.kpi.guests, 0));
+  }
 
   byId('kpi-revenue').innerText = fmtMoney(rev);
   byId('kpi-checks').innerText = chk;
   byId('kpi-avg').innerText = fmtMoney(avg);
   byId('kpi-guests').innerText = gst;
-  byId('kpi-revenue-change').innerText = fmtChg(revChg);
-  byId('kpi-checks-change').innerText = fmtChg(chkChg);
-  byId('kpi-avg-change').innerText = fmtChg(avgChg);
-  byId('kpi-guests-change').innerText = fmtChg(gstChg);
+  setChg('kpi-revenue-change', revChg);
+  setChg('kpi-checks-change', chkChg);
+  setChg('kpi-avg-change', avgChg);
+  setChg('kpi-guests-change', gstChg);
 
   renderChart(data);
   renderMenuByData(data);
@@ -487,6 +717,14 @@ function render(data, prev) {
   renderReviews(data);
 }
 
+function setChg(id, val) {
+  var el = byId(id);
+  if (!el) return;
+  el.innerText = fmtChg(val);
+  if (val < 0) el.classList.add('neg');
+  else el.classList.remove('neg');
+}
+
 function renderChart(data) {
   var chart = byId('chart-container');
   chart.innerHTML = '';
@@ -498,7 +736,8 @@ function renderChart(data) {
   byId('y-mid').innerText = Math.round(maxVal / 2) + 'k';
   var has = false;
   if (Array.isArray(hData)) { if (hData.length > 0) has = true; }
-  if (!has) {chart.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem;">Нет данных по часам</div>';
+  if (!has) {
+    chart.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem;">Нет данных по часам</div>';
     return;
   }
   for (var i = 0; i < hData.length; i++) {
@@ -519,17 +758,17 @@ function renderMenuByData(data) {
   var sec = byId('menu-section');
   if (!data.menu) { sec.classList.add('hidden'); return; }
   var has = false;
-  if (Array.isArray(data.menu.kitchen)) has = true;
-  if (Array.isArray(data.menu.bar)) has = true;
+  if (Array.isArray(data.menu.kitchen) && data.menu.kitchen.length > 0) has = true;
+  if (Array.isArray(data.menu.bar) && data.menu.bar.length > 0) has = true;
   if (!has) { sec.classList.add('hidden'); return; }
   sec.classList.remove('hidden');
   renderMenu(currentMenuType);
 }
 
 function renderMenu(type) {
-  if (!CURRENT) return;
-  if (!CURRENT.menu) return;
-  var cats = CURRENT.menu[type];
+  if (!CURRENT_AGG) return;
+  if (!CURRENT_AGG.menu) return;
+  var cats = CURRENT_AGG.menu[type];
   if (!Array.isArray(cats)) cats = [];
   var searchEl = byId('menu-search');
   var q = '';
@@ -561,8 +800,7 @@ function renderMenu(type) {
     if (!Array.isArray(all)) all = [];
     var catRev = 0, catCost = 0;
     for (var k = 0; k < all.length; k++) {
-      catRev += num(all[k].revenue, 0);
-      catCost += num(all[k].cost, 0);
+      catRev += num(all[k].revenue, 0);catCost += num(all[k].cost, 0);
     }
     var catMargin = 0;
     if (catRev > 0) catMargin = Math.round(((catRev - catCost) / catRev) * 100);
@@ -600,7 +838,8 @@ function renderMenu(type) {
       '<span>' + cat.name + '</span>' +
       '<span class="category-right"><span>' + fmtMoney(catRev) + '</span>' +
       '<span class="margin-pill ' + mc + '">' + catMargin + '%</span></span>' +
-      '</div>' +'<div class="dish-list' + (isOpen ? ' active' : '') + '">' + dishesHtml + '</div>' +
+      '</div>' +
+      '<div class="dish-list' + (isOpen ? ' active' : '') + '">' + dishesHtml + '</div>' +
       '</div>';
   }
 }
@@ -651,27 +890,28 @@ function renderPopular(data) {
 }
 
 function renderHall(data) {
-  var sec = byId('hall-section');
-  if (!data.hall) { sec.classList.add('hidden'); return; }
-  sec.classList.remove('hidden');
-  byId('hall-status').innerText = 'Занято ' + num(data.hall.occupied, 0) +
+  var ph = byId('hall-placeholder');
+  var cont = byId('hall-container');
+  var status = byId('hall-status');
+  if (!data.hall) {
+    if (ph) ph.classList.remove('hidden');
+    cont.innerHTML = '';
+    status.innerText = '';
+    return;
+  }
+  if (ph) ph.classList.add('hidden');
+  status.innerText = 'Занято ' + num(data.hall.occupied, 0) +
     ' из ' + num(data.hall.totalTables, 0) + ' столов • ' +
     num(data.hall.guests, 0) + ' гостей';
-  var cont = byId('hall-container');
   cont.innerHTML = '';
   var tables = data.hall.tables ? data.hall.tables : [];
   if (!Array.isArray(tables)) tables = [];
-  if (tables.length === 0) {
-    cont.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem;">Нет данных по столам</div>';
-    return;
-  }
   for (var i = 0; i < tables.length; i++) {
     var t = tables[i];
     var st = txt(t.status, 'free');
     var box = document.createElement('div');
     box.className = 'table-box ' + st;
-    var gText = '—';
-    if (st === 'occupied') gText = num(t.guests, 0) + ' гостя';
+    var gText = '—';if (st === 'occupied') gText = num(t.guests, 0) + ' гостя';
     if (st === 'reserved') gText = 'бронь';
     box.innerHTML = '<div>' + t.id + '</div><div class="table-guests">' + gText + '</div>';
     box.onclick = (function(tableObj) { return function() { onTableClick(tableObj); }; })(t);
@@ -683,8 +923,7 @@ function onTableClick(t) {
   var st = txt(t.status, 'free');
   if (st === 'free') { alert('Стол ' + t.id + ' свободен'); return; }
   if (st === 'reserved') { alert('Стол ' + t.id + ' забронирован'); return; }
-  var orders = [];
-  if (CURRENT && CURRENT.orders) orders = CURRENT.orders;
+  var orders = CURRENT_AGG ? CURRENT_AGG.orders : null;
   if (Array.isArray(orders)) {
     for (var i = 0; i < orders.length; i++) {
       if (orders[i].table === t.id) { showOrderDetails(orders[i]); return; }
@@ -694,10 +933,17 @@ function onTableClick(t) {
 }
 
 function renderOrders(data) {
-  var sec = byId('orders-section');
-  if (!data.orders) { sec.classList.add('hidden'); return; }
-  sec.classList.remove('hidden');
+  var ph = byId('orders-placeholder');
+  var tbl = byId('orders-table');
   var cont = byId('orders-container');
+  if (!data.orders) {
+    if (ph) ph.classList.remove('hidden');
+    if (tbl) tbl.classList.add('hidden');
+    cont.innerHTML = '';
+    return;
+  }
+  if (ph) ph.classList.add('hidden');
+  if (tbl) tbl.classList.remove('hidden');
   cont.innerHTML = '';
   var arr = data.orders;
   if (!Array.isArray(arr)) arr = [];
@@ -710,7 +956,8 @@ function renderOrders(data) {
     var tr = document.createElement('tr');
     tr.className = 'order-row';
     tr.innerHTML = '<td>#' + o.id + '</td><td>' + o.time + '</td><td>' + o.table + '</td>' +
-      '<td class="text-right">' + o.waiter + '</td>';tr.onclick = (function(orderObj) { return function() { showOrderDetails(orderObj); }; })(o);
+      '<td class="text-right">' + o.waiter + '</td>';
+    tr.onclick = (function(orderObj) { return function() { showOrderDetails(orderObj); }; })(o);
     cont.appendChild(tr);
   }
 }
@@ -766,8 +1013,7 @@ function renderExpenses(data) {
       '<td class="text-right">' + fmtMoney(amount) + '</td>' +
       '<td><span class="expense-status ' + cls + '">' + label + '</span></td></tr>';
   }
-  byId('expenses-summary').innerText = 'Операционные: ' + fmtMoney(op) +
-    ' · Зарплата: ' + fmtMoney(salary) +
+  byId('expenses-summary').innerText = 'Операционные: ' + fmtMoney(op) +' · Зарплата: ' + fmtMoney(salary) +
     ' · Изъятия: ' + fmtMoney(collection);
 }
 
@@ -814,7 +1060,8 @@ function showOrderDetails(order) {
   if (!order) return;
   byId('order-title').innerText = 'Заказ #' + txt(order.id, '');
   byId('order-time').innerText = txt(order.time, '—');
-  byId('order-table').innerText = 'Стол ' + txt(order.table, '—');byId('order-waiter').innerText = txt(order.waiter, '—');
+  byId('order-table').innerText = 'Стол ' + txt(order.table, '—');
+  byId('order-waiter').innerText = txt(order.waiter, '—');
   var itemsEl = byId('order-items');
   itemsEl.innerHTML = '';
   var items = order.items ? order.items : [];
@@ -838,9 +1085,10 @@ function showOrderDetails(order) {
 }
 
 function downloadCSV() {
-  if (!CURRENT) { alert('Данных нет'); return; }
-  var d = CURRENT;
+  if (!CURRENT_AGG) { alert('Данных нет'); return; }
+  var d = CURRENT_AGG;
   var lines = [];
+  lines.push('Период;' + CURRENT_PERIOD);
   lines.push('Дата;' + txt(d.date, ''));
   var kpi = d.kpi ? d.kpi : {};
   lines.push('Выручка;' + num(kpi.revenue, 0));
@@ -870,8 +1118,7 @@ function downloadCSV() {
         for (var c = 0; c < cats.length; c++) {
           var ds = cats[c].dishes ? cats[c].dishes : [];
           if (Array.isArray(ds)) {
-            for (var j = 0; j < ds.length; j++) {
-              lines.push(cats[c].name + ';' + ds[j].name + ';' + num(ds[j].portions, 0) + ';' +
+            for (var j = 0; j < ds.length; j++) {lines.push(cats[c].name + ';' + ds[j].name + ';' + num(ds[j].portions, 0) + ';' +
                 num(ds[j].revenue, 0) + ';' + num(ds[j].cost, 0) + ';' + num(ds[j].margin, 0));
             }
           }
@@ -884,7 +1131,7 @@ function downloadCSV() {
   var url = URL.createObjectURL(blob);
   var a = document.createElement('a');
   a.href = url;
-  a.download = 'omut_report_' + txt(d.date, 'day') + '.csv';
+  a.download = 'omut_report_' + CURRENT_PERIOD + '_' + txt(d.date, 'day') + '.csv';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
