@@ -667,7 +667,16 @@ function renderHours(data) {
   }
 }
 
-function renderMenu(type) {
+function switchMenu(type, btn) {
+  currentMenuType = type;
+  var btns = document.querySelectorAll('.menu-btn');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.remove('active');
+  }
+  if (btn) btn.classList.add('active');
+  renderMenu(type);
+}
+  function renderMenu(type) {
   currentMenuType = type;
   var data = CURRENT_AGG;
   if (!data) return;
