@@ -673,6 +673,10 @@ function render() {
 
 function renderHours(data) {
   var raw = data['почасово'] || data.hourly || data.hours || data.hourly_revenue || [];
+  // Если hourly приходит объектом вида { max, data: [...] } — берём data
+  if (raw && !Array.isArray(raw) && Array.isArray(raw.data)) {
+    raw = raw.data;
+  }
   var hours = [];
   if (Array.isArray(raw)) {
     for (var i = 0; i < raw.length; i++) {
