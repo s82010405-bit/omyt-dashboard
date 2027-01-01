@@ -620,22 +620,33 @@ function render() {
 }
 
 function renderHours(data) {
-  var hours = data.hourly || data.hours || data.hourly_revenue || data['почасово'] || [];
-  if (!Array.isArray(hours) && hours && typeof hours === 'object') {
-    var arr = [];
-    for (var key in hours) {
-      if (hours.hasOwnProperty(key)) {
-        var v = hours[key];
-        arr.push({
+  var raw = data['почасово'] || data.hourly || data.hours || data.hourly_revenue || [];
+  var hours = [];
+
+  if (Array.isArray(raw)) {
+    for (var i = 0; i < raw.length; i++) {
+      var v = raw[i];
+      hours.push({
+        hour: v['час'] || v.hour || '',
+        revenue: num(v['доходы'] ?? v.revenue, 0),
+        checks: num(v['проверки'] ?? v.checks, 0),
+        avg: num(v['AVG'] ?? v.avg, 0),
+        topDish: v['topDish'] || v.topDish || '–'
+      });
+    }
+  } else if (raw && typeof raw === 'object') {
+    for (var key in raw) {
+      if (raw.hasOwnProperty(key)) {
+        var v2 = raw[key];
+        hours.push({
           hour: key,
-          revenue: num(v.revenue, 0),
-          checks: num(v.checks, 0),
-          avg: num(v.avg, 0),
-          topDish: v.topDish || '–'
+          revenue: num(v2['доходы'] ?? v2.revenue, 0),
+          checks: num(v2['проверки'] ?? v2.checks, 0),
+          avg: num(v2['AVG'] ?? v2.avg, 0),
+          topDish: v2['topDish'] || '–'
         });
       }
     }
-    hours = arr;
   }
   if (!Array.isArray(hours)) hours = [];
 
