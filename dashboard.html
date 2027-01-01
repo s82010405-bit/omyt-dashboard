@@ -620,22 +620,46 @@ function render() {
 }
 
 function renderHours(data) {
-  var hours = data.hourly || [];
+  var hours = data.hourly || data.hours || data.hourly_revenue || data['почасово'] || [];
+  if (!Array.isArray(hours) && hours && typeof hours === 'object') {
+    var arr = [];
+    for (var key in hours) {
+      if (hours.hasOwnProperty(key)) {
+        var v = hours[key];
+        arr.push({
+          hour: key,
+          revenue: num(v.revenue, 0),
+          checks: num(v.checks, 0),
+          avg: num(v.avg, 0),
+          topDish: v.topDish || '–'
+        });
+      }
+    }
+    hours = arr;
+  }
+  if (!Array.isArray(hours)) hours = [];
+
   var cont = byId('chart-container');
   cont.innerHTML = '';
   var maxRev = 0;
   for (var i = 0; i < hours.length; i++) {
-    if (hours[i].revenue > maxRev) maxRev = hours[i].revenue;
+    if (num(hours[i].revenue, 0) > maxRev) maxRev = num(hours[i].revenue, 0);
   }
-  byId('y-max').innerText = Math.round(maxRev) + ' ₽';
-  byId('y-mid').innerText = Math.round(maxRev / 2) + ' ₽';
+  byId('y-max').innerText = maxRev > 0 ? Math.round(maxRev) + ' ₽' : '0';
+  byId('y-mid').innerText = maxRev > 0 ? Math.round(maxRev / 2) + ' ₽' : '0';
+
+  if (hours.length === 0) {
+    cont.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem; padding:10px;">Нет данных по часам</div>';
+    return;
+  }
 
   for (var j = 0; j < hours.length; j++) {
     var h = hours[j];
     var wrap = document.createElement('div');
     wrap.className = 'bar-wrapper';
-    var heightPct = maxRev > 0 ? Math.round((h.revenue / maxRev) * 100) : 0;
+    var heightPct = maxRev > 0 ? Math.round((num(h.revenue, 0) / maxRev) * 100) : 0;
     wrap.innerHTML = '<div class="bar" style="height:' + heightPct + '%;"></div>';
+    wrap.title = h.hour + ': ' + fmtMoney(h.revenue);
     wrap.onclick = (function(hourObj) {
       return function() { showHourDetails(hourObj); };
     })(h);
@@ -643,7 +667,16 @@ function renderHours(data) {
   }
 }
 
-function renderMenu(type) {
+function switchMenu(type, btn) {
+  currentMenuType = type;
+  var btns = document.querySelectorAll('.menu-btn');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.remove('active');
+  }
+  if (btn) btn.classList.add('active');
+  renderMenu(type);
+}
+  function renderMenu(type) {
   currentMenuType = type;
   var data = CURRENT_AGG;
   if (!data) return;
