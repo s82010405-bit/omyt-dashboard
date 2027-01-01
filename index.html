@@ -1,16 +1,402 @@
-var items = $input.all();
-var out = [];
-for (var i = 0; i < items.length; i++) {
-  var row = items[i].json || {};
-  var raw = row.JSON;
-  if (raw === undefined) raw = row.json;
-  if (raw === undefined) raw = row.json_data;
-  if (raw === undefined || raw === null || raw === '') continue;
-  var obj = raw;
-  if (typeof raw === 'string') {
-    var s = raw.trim();
-    if (s === '' || s.indexOf('[object') === 0) continue;
-    try { obj = JSON.parse(s); } catch (e) { continue; }
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ресторан «Омут» - Панель управления</title>
+<style>
+:root {
+  --bg-color: #121212;
+  --card-bg: #1e1e1e;
+  --text-main: #ffffff;
+  --text-muted: #888888;
+  --accent-turquoise: #00d2a0;
+  --accent-orange: #ff9800;
+  --accent-blue: #2196f3;
+  --danger-red: #f44336;
+  --warning-yellow: #f1c40f;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+body { background-color: var(--bg-color); color: var(--text-main); padding: 15px; line-height: 1.5; }
+.container { max-width: 800px; margin: 0 auto; }
+header { margin-bottom: 24px; }
+.header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
+.subtitle { color: var(--text-muted); font-size: 0.9rem; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { background: var(--card-bg); color: var(--text-main); border: 1px solid #333; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; }
+.btn-green { background: var(--accent-turquoise); color: #000; border: none; font-weight: 600; }
+.period-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.period-btn { background: #2a2a2a; border: 1px solid #333; color: var(--text-muted); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 600; }
+.period-btn.active { background: var(--accent-turquoise); color: #000; border-color: var(--accent-turquoise); }
+.date-select { background: var(--card-bg); border: 1px solid #333; color: var(--text-main); padding: 8px 12px; border-radius: 8px; font-size: 0.9rem; }
+.section { background: var(--card-bg); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.section-title { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; font-weight: 600; }
+.kpi-grid { display: flex; flex-direction: column; gap: 15px; }
+.kpi-card { border-bottom: 1px solid #333; padding-bottom: 15px; }
+.kpi-card:last-child { border-bottom: none; padding-bottom: 0; }
+.kpi-label { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 4px; }
+.kpi-value { font-size: 1.8rem; font-weight: 700; }
+.kpi-change { color: var(--accent-turquoise); font-size: 0.85rem; margin-top: 4px; }
+.kpi-change.neg { color: var(--danger-red); }
+.chart-wrapper { position: relative; height: 220px; margin-top: 20px; }
+.chart-y-axis { position: absolute; left: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; color: var(--text-muted); font-size: 0.7rem; width: 30px; }
+.chart-container { margin-left: 35px; height: 100%; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid #333; padding-bottom: 5px; }
+.bar-wrapper { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; cursor: pointer; }
+.bar { background: var(--accent-turquoise); border-radius: 2px; width: 100%; }
+.bar:hover { background: #00b589; }
+.chart-x-axis { margin-left: 35px; display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.7rem; margin-top: 8px; }
+.menu-switch { display: flex; gap: 8px; margin-bottom: 15px; }
+.menu-btn { flex: 1; background: #2a2a2a; border: 1px solid #333; color: var(--text-muted); padding: 10px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 600; }
+.menu-btn.active { background: var(--accent-turquoise); color: #000; border-color: var(--accent-turquoise); }
+.menu-summary { display: flex; justify-content: space-between; background: #161616; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 0.9rem; }.menu-summary span:first-child { color: var(--text-muted); }
+.search-input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #333; background: #161616; color: #fff; font-size: 0.9rem; margin-bottom: 12px; }
+.category-card { background: #2a2a2a; border-radius: 8px; margin-bottom: 8px; overflow: hidden; }
+.category-header { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+.category-header:hover { background: #333; }
+.category-right { display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 0.85rem; color: var(--text-muted); }
+.margin-pill { font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+.margin-pill.good { background: rgba(0,210,160,0.15); color: var(--accent-turquoise); }
+.margin-pill.mid { background: rgba(241,196,15,0.15); color: var(--warning-yellow); }
+.margin-pill.bad { background: rgba(244,67,54,0.15); color: var(--danger-red); }
+.dish-list { display: none; border-top: 1px solid #333; }
+.dish-list.active { display: block; }
+.dish-row { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; padding: 8px 14px; font-size: 0.85rem; border-bottom: 1px solid #333; align-items: center; }
+.dish-row:last-child { border-bottom: none; }
+.dish-name { color: #eee; }
+.dish-meta { color: var(--text-muted); white-space: nowrap; }
+.dish-margin { font-weight: 700; white-space: nowrap; }
+.dish-margin.good { color: var(--accent-turquoise); }
+.dish-margin.mid { color: var(--warning-yellow); }
+.dish-margin.bad { color: var(--danger-red); }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; color: var(--text-muted); font-weight: normal; font-size: 0.85rem; padding-bottom: 12px; border-bottom: 1px solid #333; }
+td { padding: 12px 0; border-bottom: 1px solid #2a2a2a; font-size: 0.95rem; }
+tr:last-child td { border-bottom: none; }
+.text-right { text-align: right; }
+.order-row { cursor: pointer; }
+.order-row:hover { background: rgba(255,255,255,0.03); }
+.hall-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.table-box { aspect-ratio: 1/1; border: 1px solid #333; border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 1.1rem; font-weight: 600; cursor: pointer; }
+.table-box.free { color: var(--text-muted); }
+.table-box.occupied { border-color: var(--accent-orange); color: var(--accent-orange); }
+.table-box.reserved { border-color: var(--accent-blue); color: var(--accent-blue); }
+.table-guests { font-size: 0.7rem; font-weight: normal; margin-top: 4px; }
+.ai-block { background: linear-gradient(135deg, rgba(0,210,160,0.1) 0%, rgba(30,30,30,1) 100%); border: 1px solid var(--accent-turquoise); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.ai-title { color: var(--accent-turquoise); font-weight: 600; margin-bottom: 10px; }
+.weather-info { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px; }
+.review { background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+.review-stars { color: var(--accent-turquoise); font-size: 0.8rem; margin-bottom: 4px; }
+.review-text { font-size: 0.9rem; }
+.expense-status { font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+.expense-status.approved { background: rgba(0,210,160,0.15); color: var(--accent-turquoise); }
+.expense-status.pending { background: rgba(241,196,15,0.15); color: var(--warning-yellow); }
+.expense-status.rejected { background: rgba(244,67,54,0.15); color: var(--danger-red); }
+.placeholder { color: var(--text-muted); font-size: 0.85rem; padding: 10px 0; }
+.hidden { display: none; }
+.loading { text-align: center; color: var(--text-muted); margin-top: 50px; }
+.error-banner { background: rgba(244,67,54,0.15); border: 1px solid var(--danger-red); border-radius: 12px; padding: 16px; margin-bottom: 20px; font-size: 0.9rem; }.error-banner button { margin-top: 10px; }
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+.modal-content { background: var(--card-bg); width: 90%; max-width: 420px; padding: 20px; border-radius: 12px; border: 1px solid var(--accent-turquoise); position: relative; max-height: 85vh; overflow-y: auto; }
+.close-btn { position: absolute; top: 10px; right: 15px; background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+.modal-title { font-size: 1.2rem; color: var(--accent-turquoise); margin-bottom: 15px; font-weight: bold; }
+.modal-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.95rem; }
+.modal-row span:first-child { color: var(--text-muted); }
+.order-item { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; padding: 8px 0; border-bottom: 1px solid #2a2a2a; font-size: 0.9rem; }
+.order-item:last-child { border-bottom: none; }
+.order-item-name { color: #eee; }
+.order-item-qty { color: var(--text-muted); white-space: nowrap; }
+.order-item-sum { font-weight: 600; white-space: nowrap; }
+.order-total { margin-top: 12px; padding-top: 12px; border-top: 1px solid #333; display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 700; }
+
+/* Календарь */
+.date-picker-wrap { position: relative; display: inline-block; }
+.calendar-popup { position: absolute; top: 110%; left: 0; z-index: 1000; background: #1e1e1e; border: 1px solid #333; border-radius: 12px; padding: 12px; width: 280px; color: #fff; }
+.cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.cal-header button { background: none; border: none; color: var(--accent-turquoise); font-size: 20px; cursor: pointer; }
+.cal-weekdays, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 4px; }
+.cal-weekdays span { color: var(--text-muted); font-size: 11px; }
+.cal-days button { background: none; border: none; color: #fff; padding: 6px 0; border-radius: 6px; cursor: pointer; font-size: 13px; }
+.cal-days button:hover { background: #2a2a2a; }
+.cal-days button.selected { background: var(--accent-turquoise); color: #000; font-weight: 700; }
+.cal-days button.today { border: 1px solid var(--accent-turquoise); }
+.cal-days button.empty { visibility: hidden; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="loading" class="loading">Загрузка данных...</div>
+  <div id="errorBanner" class="error-banner hidden">
+    <div id="errorText"></div>
+    <button class="btn" onclick="openSourceModal()">Настроить источник</button>
+  </div>
+
+  <div id="content" class="hidden">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1>Ресторан «Омут»</h1>
+          <div class="subtitle" id="date-text">Панель управления</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="loadData()">Обновить</button>
+          <button class="btn" onclick="openSourceModal()">Источники</button>
+          <button class="btn btn-green" onclick="downloadCSV()">Скачать отчёт (CSV)</button>
+        </div>
+      </div>
+
+      <div class="period-row">
+        <button class="period-btn active" id="period-day" onclick="changePeriod('day')">Сегодня</button>
+        <button class="period-btn" id="period-week" onclick="changePeriod('week')">Неделя</button>
+        <button class="period-btn" id="period-month" onclick="changePeriod('month')">Месяц</button>
+
+        <div class="date-picker-wrap">
+          <button id="calendarBtn" class="date-select" onclick="openCalendar()">Выбрать дату ▾</button>
+          <div id="calendarPopup" class="calendar-popup hidden">
+            <div class="cal-header"><button onclick="calPrevMonth()">‹</button>
+              <span id="calMonthYear"></span>
+              <button onclick="calNextMonth()">›</button>
+            </div>
+            <div class="cal-weekdays">
+              <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+            </div>
+            <div id="calDays" class="cal-days"></div>
+          </div>
+        </div>
+      </div>
+    </header><section class="section">
+      <h2 class="section-title">Ключевые показатели</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Выручка</div><div class="kpi-value" id="kpi-revenue">–</div><div class="kpi-change" id="kpi-revenue-change"></div></div>
+        <div class="kpi-card"><div class="kpi-label">Заказы (Чеки)</div><div class="kpi-value" id="kpi-checks">–</div><div class="kpi-change" id="kpi-checks-change"></div></div>
+        <div class="kpi-card"><div class="kpi-label">Средний чек</div><div class="kpi-value" id="kpi-avg">–</div><div class="kpi-change" id="kpi-avg-change"></div></div>
+        <div class="kpi-card"><div class="kpi-label">Гости</div><div class="kpi-value" id="kpi-guests">–</div><div class="kpi-change" id="kpi-guests-change"></div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Выручка по часам <span style="font-size:0.7rem; text-transform:none; color:#888;">(нажмите на столбик)</span></h2>
+      <div class="chart-wrapper">
+        <div class="chart-y-axis"><span id="y-max">10k</span><span id="y-mid">5k</span><span>0</span></div>
+        <div class="chart-container" id="chart-container"></div>
+      </div>
+      <div class="chart-x-axis"><span>10:00</span><span>14:00</span><span>18:00</span><span>22:00</span></div>
+    </section>
+
+    <section class="section" id="menu-section">
+      <h2 class="section-title">Меню и маржинальность</h2>
+      <div class="menu-switch">
+        <button class="menu-btn active" onclick="switchMenu('kitchen', this)">Кухня</button>
+        <button class="menu-btn" onclick="switchMenu('bar', this)">Бар</button>
+      </div>
+      <div class="menu-summary" id="menu-summary"></div>
+      <input type="text" class="search-input" id="menu-search" placeholder="Поиск блюда..." oninput="renderMenu(currentMenuType)">
+      <div id="menu-container"></div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Популярные блюда</h2>
+      <table>
+        <thead><tr><th>Блюдо</th><th class="text-right">Порции</th><th class="text-right">Выручка</th></tr></thead>
+        <tbody id="popular-container"></tbody>
+      </table>
+    </section>
+
+    <section class="section" id="orders-section">
+      <h2 class="section-title">Последние заказы <span style="font-size:0.7rem; text-transform:none; color:#888;">(нажмите на заказ)</span></h2>
+      <div id="orders-placeholder" class="placeholder">Заказы не загружены: нужен запрос к Orders API iiko в цепочке сбора.</div>
+      <table id="orders-table" class="hidden">
+        <thead><tr><th>№</th><th>Время</th><th>Стол</th><th class="text-right">Официант</th></tr></thead>
+        <tbody id="orders-container"></tbody>
+      </table>
+    </section>
+
+    <section class="section" id="hall-section">
+      <h2 class="section-title">Зал сейчас <span style="font-size:0.7rem; text-transform:none; color:#888;">(нажмите на стол)</span></h2>
+      <div style="color:var(--text-muted); font-size:0.9rem; margin-bottom:15px;" id="hall-status"></div>
+      <div id="hall-placeholder" class="placeholder">Карта зала не загружена: нужен запрос к Orders API iiko в цепочке сбора.</div>
+      <div class="hall-grid" id="hall-container"></div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Эффективность официантов</h2>
+      <table>
+        <thead><tr><th>Имя</th><th class="text-right">Выручка</th><th class="text-right">Чеки</th><th class="text-right">Ср. чек</th></tr></thead>
+        <tbody id="waiters-container"></tbody>
+      </table>
+    </section>
+
+    <section class="section" id="payments-section">
+      <h2 class="section-title">Оплаты и скидки</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Наличные</div><div class="kpi-value" id="pay-cash">–</div></div>
+        <div class="kpi-card"><div class="kpi-label">Карты</div><div class="kpi-value" id="pay-cards">–</div></div><div class="kpi-card"><div class="kpi-label">Прочее</div><div class="kpi-value" id="pay-other">–</div></div>
+        <div class="kpi-card"><div class="kpi-label">Скидки</div><div class="kpi-value" id="pay-discounts">–</div></div>
+      </div>
+    </section>
+
+    <section class="section" id="withdrawals-section">
+      <h2 class="section-title">Изъятия из кассы</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Всего подтверждённых</div>
+          <div class="kpi-value" id="withdrawals-total">–</div>
+        </div>
+      </div>
+      <div id="withdrawals-placeholder" class="placeholder">Нет изъятий за период. Когда бот кассира записывает изъятия в таблицу «Расходы» со статусом approved, они появятся здесь.</div>
+      <table id="withdrawals-table" class="hidden">
+        <thead><tr><th>Дата</th><th>Категория</th><th class="text-right">Сумма</th><th>Статус</th></tr></thead>
+        <tbody id="withdrawals-container"></tbody>
+      </table>
+    </section>
+
+    <section class="section" id="expenses-section">
+      <h2 class="section-title">Прочие расходы наличными</h2>
+      <div style="color:var(--text-muted); font-size:0.9rem; margin-bottom:10px;" id="expenses-summary"></div>
+      <table>
+        <thead><tr><th>Категория</th><th>Тип</th><th class="text-right">Сумма</th><th>Статус</th></tr></thead>
+        <tbody id="expenses-container"></tbody>
+      </table>
+    </section>
+
+    <section class="ai-block" id="ai-section">
+      <div class="ai-title">🤖 Совет директоров (ИИ)</div>
+      <div class="weather-info" id="weather-text" style="display:none;"></div>
+      <div id="ai-text" style="font-size:0.95rem; white-space:pre-line;"></div>
+    </section>
+
+    <section class="section" id="reviews-section" style="display:none;">
+      <h2 class="section-title">Отзывы с карт <span style="color:var(--accent-turquoise); float:right;" id="rating-text">★ –</span></h2>
+      <div id="reviews-container"></div>
+    </section>
+
+  </div>
+</div>
+
+<div class="modal-overlay" id="hourModal">
+  <div class="modal-content">
+    <button class="close-btn" onclick="closeModal('hourModal')">×</button>
+    <div class="modal-title" id="modal-hour-title">Детали</div>
+    <div class="modal-row"><span>Выручка за час:</span><span id="modal-revenue">–</span></div>
+    <div class="modal-row"><span>Количество чеков:</span><span id="modal-checks">–</span></div>
+    <div class="modal-row"><span>Средний чек:</span><span id="modal-avg">–</span></div>
+    <div class="modal-row" style="margin-top:15px; border-top:1px solid #333; padding-top:15px;"><span>Топ-блюдо часа:</span><span id="modal-top-dish" style="color:var(--accent-turquoise);">–</span></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="orderModal">
+  <div class="modal-content">
+    <button class="close-btn" onclick="closeModal('orderModal')">×</button>
+    <div class="modal-title" id="order-title">Заказ</div>
+    <div class="modal-row"><span>Время:</span><span id="order-time">–</span></div>
+    <div class="modal-row"><span>Стол:</span><span id="order-table">–</span></div>
+    <div class="modal-row"><span>Официант:</span><span id="order-waiter">–</span></div>
+    <div style="margin-top:15px; border-top:1px solid #333; padding-top:10px;">
+      <div style="color:var(--text-muted); font-size:0.85rem; margin-bottom:6px;">Состав заказа:</div>
+      <div id="order-items"></div>
+    </div>
+    <div class="order-total"><span>Итого:</span><span id="order-total" style="color:var(--accent-turquoise);">–</span></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="sourceModal">
+  <div class="modal-content">
+    <button class="close-btn" onclick="closeModal('sourceModal')">×</button>
+    <div class="modal-title">Источник данных</div>
+    <div style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">URL вебхука n8n (JSON панели)</div><input type="text" id="sourceUrlInput" class="search-input" placeholder="https://.../webhook/omut-data" style="margin-bottom:12px;">
+    <button class="btn btn-green" onclick="saveSource()">Сохранить и загрузить</button>
+  </div>
+</div><script>
+var DEFAULT_URL = 'https://179.252.208.226.sslip.io/webhook/omut-data';
+var HISTORY = [];
+var CURRENT_PERIOD = 'day';
+var CURRENT_DATE_SELECTED = '';
+var CURRENT_AGG = null;
+var currentMenuType = 'kitchen';
+var expanded = { kitchen: -1, bar: -1 };
+var calDate = new Date();
+
+function byId(id) { return document.getElementById(id); }
+function num(v, d) {
+  if (v === undefined) return d;
+  if (v === null) return d;
+  if (v === '') return d;
+  var n = Number(v);
+  if (isNaN(n)) return d;
+  return n;
+}
+function txt(v, d) {
+  if (v === undefined) return d;
+  if (v === null) return d;
+  var s = String(v).trim();
+  if (s === '') return d;
+  return s;
+}
+function fmtMoney(n) {
+  var v = num(n, 0);
+  return new Intl.NumberFormat('ru-RU').format(v) + ' ₽';
+}
+function fmtChg(v) {
+  if (v === null || v === undefined) return '— нет данных для сравнения';
+  var n = num(v, 0);
+  if (n > 0) return '▲ ' + n + ' % к прошлому периоду';
+  if (n < 0) return '▼ ' + Math.abs(n) + ' % к прошлому периоду';
+  return '— 0% к прошлому периоду';
+}
+function calcChg(a, b) {
+  if (b === undefined) return null;
+  if (b === null) return null;
+  if (b === 0) return null;
+  return Math.round(((a - b) / b) * 1000) / 10;
+}
+function getSourceUrl() {
+  var u = localStorage.getItem('omut_source_url');
+  if (u === null) u = DEFAULT_URL;
+  return u;
+}
+function setSourceUrl(u) { localStorage.setItem('omut_source_url', u); }
+function showError(msg) {
+  byId('errorText').innerText = msg;
+  byId('errorBanner').classList.remove('hidden');
+  byId('content').classList.add('hidden');
+  byId('loading').classList.add('hidden');
+}
+function hideError() { byId('errorBanner').classList.add('hidden'); }
+function openSourceModal() {
+  byId('sourceUrlInput').value = getSourceUrl();
+  byId('sourceModal').classList.add('active');
+}
+function saveSource() {
+  var v = byId('sourceUrlInput').value.trim();
+  if (v === '') { alert('Введите URL'); return; }
+  setSourceUrl(v);
+  closeModal('sourceModal');
+  loadData();
+}
+function closeModal(id) {
+  var el = byId(id);
+  if (el) el.classList.remove('active');
+}
+
+function parseRow(row) {
+  if (!row) return null;
+  if (typeof row !== 'object') return null;
+  var raw = null;
+  if (row.JSON !== undefined) raw = row.JSON;
+  if (raw === null && row.json !== undefined) raw = row.json;
+  if (raw === null && row.payload !== undefined) raw = row.payload;
+  if (raw === null && row.json_data !== undefined) raw = row.json_data;
+  var obj = row;
+  if (raw !== null && raw !== undefined) {
+    if (typeof raw === 'string') {
+      var s = raw.trim();
+      if (s === '') return null;
+      if (s.indexOf('{object}') === 0) return null;
+      try { obj = JSON.parse(s); } catch (e) { return null; }
+    } else if (typeof raw === 'object') {
+      obj = raw;
+    }
   }
   if (obj && obj.json_data !== undefined) {
     var inner = obj.json_data;
@@ -19,8 +405,681 @@ for (var i = 0; i < items.length; i++) {
     }
     if (inner && typeof inner === 'object') obj = inner;
   }
-  if (obj && obj.kpi && obj.date) out.push({ json: obj });
+  if (obj && obj.kpi) return obj;
+  return null;
 }
-if (out.length === 0) return [{ json: { empty: true } }];
-out.sort(function(a, b) { if (a.json.date < b.json.date) return -1; if (a.json.date > b.json.date) return 1; return 0; });
-return out;
+
+function extractList(json) {
+  if (!json) return [];
+  var arr = null;
+  if (Array.isArray(json)) arr = json;
+  else if (Array.isArray(json.history)) arr = json.history;
+  else if (Array.isArray(json.data)) arr = json.data;
+  else if (Array.isArray(json.rows)) arr = json.rows;
+  else if (json.today) arr = [json.today];
+  else if (json.kpi) arr = [json];
+  else if (json.payload !== undefined) arr = [json];
+  else if (json.JSON !== undefined) arr = [json];
+  else if (json.json_data !== undefined) arr = [json];
+  if (!arr) return [];
+  var out = [];
+  for (var i = 0; i < arr.length; i++) {
+    var o = parseRow(arr[i]);
+    if (o && o.date) out.push(o);
+  }
+  var byDate = {};
+  for (var j = 0; j < out.length; j++) {
+    if (!byDate[out[j].date]) byDate[out[j].date] = out[j];
+  }
+  var res = [];
+  for (var k in byDate) { if (byDate.hasOwnProperty(k)) res.push(byDate[k]); }
+  return res;
+}function isNonEmptyDay(d) {
+  if (!d) return false;
+  if (!d.kpi) return false;
+  var rev = num(d.kpi.revenue, 0);
+  var chk = num(d.kpi.checks, 0);
+  if (rev > 0) return true;
+  if (chk > 0) return true;
+  return false;
+}
+
+// ============ КАЛЕНДАРЬ ============
+function openCalendar() {
+  byId('calendarPopup').classList.remove('hidden');
+  renderCalendar();
+}
+
+function renderCalendar() {
+  var year = calDate.getFullYear();
+  var month = calDate.getMonth();
+  var monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь',
+                    'Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  byId('calMonthYear').textContent = monthNames[month] + ' ' + year;
+
+  var firstDay = new Date(year, month, 1).getDay();
+  var offset = (firstDay + 6) % 7;
+  var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  var container = byId('calDays');
+  container.innerHTML = '';
+
+  for (var i = 0; i < offset; i++) {
+    var el = document.createElement('button');
+    el.className = 'empty';
+    container.appendChild(el);
+  }
+
+  var today = new Date();
+  for (var d = 1; d <= daysInMonth; d++) {
+    var btn = document.createElement('button');
+    btn.textContent = d;
+    var dateStr = year + '-' + String(month+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+
+    if (CURRENT_DATE_SELECTED === dateStr) btn.classList.add('selected');
+    if (year === today.getFullYear() && month === today.getMonth() && d === today.getDate()) {
+      btn.classList.add('today');
+    }
+
+    btn.onclick = (function(ds) {
+      return function() {
+        CURRENT_DATE_SELECTED = ds;
+        CURRENT_PERIOD = 'day';
+        byId('calendarPopup').classList.add('hidden');
+        byId('calendarBtn').textContent = ds;
+        setActivePeriod('day');
+        render();
+      };
+    })(dateStr);
+
+    container.appendChild(btn);
+  }
+}
+
+function calPrevMonth() { calDate.setMonth(calDate.getMonth() - 1); renderCalendar(); }
+function calNextMonth() { calDate.setMonth(calDate.getMonth() + 1); renderCalendar(); }
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.date-picker-wrap')) {
+    var pop = byId('calendarPopup');
+    if (pop) pop.classList.add('hidden');
+  }
+});
+
+function setActivePeriod(p) {
+  ['day','week','month'].forEach(function(id) {
+    var el = byId('period-' + id);
+    if (el) el.classList.toggle('active', id === p);
+  });
+}
+
+// ============ СРАВНЕНИЕ ПЕРИОДОВ ============
+function toISO(date) {
+  return date.getFullYear() + '-' + String(date.getMonth()+1).padStart(2,'0') + '-' + String(date.getDate()).padStart(2,'0');
+}
+
+function getPrevDateStr(dateStr, mode) {
+  var parts = dateStr.split('-');
+  var y = Number(parts[0]), m = Number(parts[1]), d = Number(parts[2]);
+  var cur = new Date(y, m - 1, d);
+
+  if (mode === 'day' || mode === 'week') {
+    cur.setDate(cur.getDate() - 7);
+  } else if (mode === 'month') {
+    var day = cur.getDate();
+    cur.setDate(1);
+    cur.setMonth(cur.getMonth() - 1);
+    var lastDay = new Date(cur.getFullYear(), cur.getMonth() + 1, 0).getDate();
+    cur.setDate(Math.min(day, lastDay));
+  }
+  return toISO(cur);
+}
+
+function findPrevData(history, dateStr, mode) {
+  var prevStr = getPrevDateStr(dateStr, mode);
+  for (var i = 0; i < history.length; i++) {
+    if (history[i].date === prevStr) return history[i];
+  }
+  return null;
+}function fillDateSelect() {
+  // Оставляем функцию для совместимости, но список дат теперь в календаре.
+  // Если нужно — можно показать последнюю дату в кнопке.
+  if (CURRENT_DATE_SELECTED) {
+    byId('calendarBtn').textContent = CURRENT_DATE_SELECTED;
+  }
+}
+
+function changePeriod(period) {
+  CURRENT_PERIOD = period;
+  setActivePeriod(period);
+  render();
+}
+
+function changeDate(dateStr) {
+  if (!dateStr) return;
+  CURRENT_DATE_SELECTED = dateStr;
+  CURRENT_PERIOD = 'day';
+  setActivePeriod('day');
+  render();
+}
+
+function render() {
+  var data = CURRENT_AGG;
+  if (!data) return;
+
+  // Заголовок с датой
+  var dt = txt(data.date, CURRENT_DATE_SELECTED || '');
+  byId('date-text').innerText = 'Панель управления • ' + dt;
+
+  // KPI
+  var kpi = data.kpi || {};
+  var prev = findPrevData(HISTORY, data.date, CURRENT_PERIOD);
+
+  byId('kpi-revenue').innerText = fmtMoney(kpi.revenue);
+  byId('kpi-checks').innerText = num(kpi.checks, 0);
+  byId('kpi-avg').innerText = fmtMoney(kpi.avg_check);
+  byId('kpi-guests').innerText = num(kpi.guests, 0);
+
+  byId('kpi-revenue-change').innerText = fmtChg(prev ? calcChg(num(kpi.revenue,0), num(prev.kpi.revenue,0)) : null);
+  byId('kpi-checks-change').innerText = fmtChg(prev ? calcChg(num(kpi.checks,0), num(prev.kpi.checks,0)) : null);
+  byId('kpi-avg-change').innerText = fmtChg(prev ? calcChg(num(kpi.avg_check,0), num(prev.kpi.avg_check,0)) : null);
+  byId('kpi-guests-change').innerText = fmtChg(prev ? calcChg(num(kpi.guests,0), num(prev.kpi.guests,0)) : null);
+
+  // Часы
+  renderHours(data);
+
+  // Меню
+  renderMenu(currentMenuType);
+
+  // Популярные блюда (по количеству порций)
+  renderPopularDishes(data);
+
+  // Заказы
+  renderOrders(data);
+
+  // Зал
+  renderHall(data);
+
+  // Официанты
+  renderWaiters(data);
+
+  // Оплаты и скидки
+  renderPayments(data);
+
+  // Изъятия
+  renderWithdrawals(data);
+
+  // Расходы
+  renderExpenses(data);
+
+  // ИИ
+  renderAI(data);
+
+  // Отзывы (если есть)
+  renderReviews(data);
+}
+
+function renderHours(data) {
+  var hours = data.hourly || [];
+  var cont = byId('chart-container');
+  cont.innerHTML = '';
+  var maxRev = 0;
+  for (var i = 0; i < hours.length; i++) {
+    if (hours[i].revenue > maxRev) maxRev = hours[i].revenue;
+  }
+  byId('y-max').innerText = Math.round(maxRev) + ' ₽';
+  byId('y-mid').innerText = Math.round(maxRev / 2) + ' ₽';
+
+  for (var j = 0; j < hours.length; j++) {
+    var h = hours[j];
+    var wrap = document.createElement('div');
+    wrap.className = 'bar-wrapper';
+    var heightPct = maxRev > 0 ? Math.round((h.revenue / maxRev) * 100) : 0;
+    wrap.innerHTML = '<div class="bar" style="height:' + heightPct + '%;"></div>';
+    wrap.onclick = (function(hourObj) {
+      return function() { showHourDetails(hourObj); };
+    })(h);
+    cont.appendChild(wrap);
+  }
+}
+
+function renderMenu(type) {
+  currentMenuType = type;
+  var data = CURRENT_AGG;
+  if (!data) return;
+
+  var menu = data.menu || {};
+  var cats = menu[type] || [];
+  var cont = byId('menu-container');
+  cont.innerHTML = '';
+
+  var totalRev = 0;
+  var totalPortions = 0;
+  for (var c = 0; c < cats.length; c++) {
+    var dishes = cats[c].dishes || [];
+    for (var d = 0; d < dishes.length; d++) {
+      totalRev += num(dishes[d].revenue, 0);
+      totalPortions += num(dishes[d].portions, 0);
+    }
+  }
+  byId('menu-summary').innerHTML = '<span>Категорий: ' + cats.length + '</span><span>Блюд: ' + totalPortions + ' порц. / ' + fmtMoney(totalRev) + '</span>';
+
+  var search = (byId('menu-search').value || '').toLowerCase();
+
+  for (var i = 0; i < cats.length; i++) {
+    var cat = cats[i];
+    var dishesArr = (cat.dishes || []).slice();
+
+    // Сортировка по количеству порций
+    dishesArr.sort(function(a, b) {
+      return num(b.portions, 0) - num(a.portions, 0);
+    });
+
+    if (search) {
+      dishesArr = dishesArr.filter(function(x) {
+        return String(x.name || '').toLowerCase().indexOf(search) !== -1;
+      });
+      if (!dishesArr.length) continue;
+    }
+
+    var card = document.createElement('div');card.className = 'category-card';
+
+    var header = document.createElement('div');
+    header.className = 'category-header';
+    header.innerHTML = '<span>' + cat.name + '</span><span class="category-right">' + dishesArr.length + ' поз.</span>';
+    header.onclick = (function(idx) {
+      return function() {
+        expanded[type] = (expanded[type] === idx ? -1 : idx);
+        renderMenu(type);
+      };
+    })(i);
+
+    card.appendChild(header);
+
+    if (expanded[type] === i) {
+      var list = document.createElement('div');
+      list.className = 'dish-list active';
+      for (var k = 0; k < dishesArr.length; k++) {
+        var dish = dishesArr[k];
+        var row = document.createElement('div');
+        row.className = 'dish-row';
+        var mClass = 'good';
+        var m = num(dish.margin, 0);
+        if (m < 50) mClass = 'bad';
+        else if (m < 60) mClass = 'mid';
+        row.innerHTML =
+          '<span class="dish-name">' + dish.name + '</span>' +
+          '<span class="dish-meta">' + num(dish.portions, 0) + ' порц.</span>' +
+          '<span class="dish-meta">' + fmtMoney(dish.revenue) + '</span>' +
+          '<span class="dish-margin ' + mClass + '">' + m + '%</span>';
+        list.appendChild(row);
+      }
+      card.appendChild(list);
+    }
+
+    cont.appendChild(card);
+  }
+}
+
+function renderPopularDishes(data) {
+  var arr = data.dishes || [];
+  // Сортировка по количеству порций
+  arr = arr.slice().sort(function(a, b) {
+    return num(b.portions, 0) - num(a.portions, 0);
+  });
+  var cont = byId('popular-container');
+  cont.innerHTML = '';
+  if (!arr.length) {
+    cont.innerHTML = '<tr><td colspan="3" style="color:var(--text-muted);">Нет данных</td></tr>';
+    return;
+  }
+  for (var i = 0; i < arr.length; i++) {
+    var d = arr[i];
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + d.name + '</td><td class="text-right">' + num(d.portions, 0) + '</td><td class="text-right">' + fmtMoney(d.revenue) + '</td>';
+    cont.appendChild(tr);
+  }
+}
+
+function renderOrders(data) {
+  var ph = byId('orders-placeholder');
+  var tbl = byId('orders-table');
+  var cont = byId('orders-container');
+  if (!data.orders) {
+    if (ph) ph.classList.remove('hidden');
+    if (tbl) tbl.classList.add('hidden');
+    return;
+  }
+  if (ph) ph.classList.add('hidden');
+  if (tbl) tbl.classList.remove('hidden');
+  cont.innerHTML = '';
+  var arr = data.orders;
+  if (!Array.isArray(arr)) arr = [];
+  if (arr.length === 0) {
+    cont.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);">Нет заказов</td></tr>';
+    return;
+  }
+  for (var i = 0; i < arr.length; i++) {
+    var o = arr[i];
+    var tr = document.createElement('tr');
+    tr.className = 'order-row';
+    tr.innerHTML = '<td>#' + o.id + '</td><td>' + o.time + '</td><td>' + o.table + '</td>' +
+      '<td class="text-right">' + o.waiter + '</td>';
+    tr.onclick = (function(orderObj) { return function() { showOrderDetails(orderObj); }; })(o);
+    cont.appendChild(tr);
+  }
+}
+
+function renderHall(data) {
+  var ph = byId('hall-placeholder');
+  var cont = byId('hall-container');
+  var status = byId('hall-status');
+  if (!data.hall) {
+    if (ph) ph.classList.remove('hidden');
+    cont.innerHTML = '';
+    status.innerText = '';
+    return;
+  }
+  if (ph) ph.classList.add('hidden');
+  status.innerText = 'Занято ' + num(data.hall.occupied, 0) +
+    ' из ' + num(data.hall.totalTables, 0) + ' столов • ' +
+    num(data.hall.guests, 0) + ' гостей';
+  cont.innerHTML = '';
+  var tables = data.hall.tables ? data.hall.tables : [];
+  if (!Array.isArray(tables)) tables = [];
+  for (var i = 0; i < tables.length; i++) {
+    var t = tables[i];
+    var st = txt(t.status, 'free');
+    var box = document.createElement('div');
+    box.className = 'table-box ' + st;
+    var gText = '–';
+    if (st === 'occupied') gText = num(t.guests, 0) + ' гостя';
+    if (st === 'reserved') gText = 'бронь';
+    box.innerHTML = '<div>' + t.id + '</div><div class="table-guests">' + gText + '</div>';box.onclick = (function(tableObj) { return function() { onTableClick(tableObj); }; })(t);
+    cont.appendChild(box);
+  }
+}
+
+function onTableClick(t) {
+  var st = txt(t.status, 'free');
+  if (st === 'free') { alert('Стол ' + t.id + ' свободен'); return; }
+  if (st === 'reserved') { alert('Стол ' + t.id + ' забронирован'); return; }
+  var orders = CURRENT_AGG ? CURRENT_AGG.orders : null;
+  if (Array.isArray(orders)) {
+    for (var i = 0; i < orders.length; i++) {
+      if (orders[i].table == t.id) { showOrderDetails(orders[i]); return; }
+    }
+  }
+  alert('Для стола ' + t.id + ' заказ не загружен');
+}
+
+function renderWaiters(data) {
+  var cont = byId('waiters-container');
+  cont.innerHTML = '';
+  var arr = data.waiters ? data.waiters : [];
+  if (!Array.isArray(arr)) arr = [];
+  if (arr.length === 0) {
+    cont.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);">Нет данных по официантам</td></tr>';
+    return;
+  }
+  for (var i = 0; i < arr.length; i++) {
+    var w = arr[i];
+    cont.innerHTML += '<tr><td><strong>' + w.name + '</strong></td>' +
+      '<td class="text-right" style="color:var(--accent-turquoise);">' + fmtMoney(w.revenue) + '</td>' +
+      '<td class="text-right">' + num(w.checks, 0) + '</td>' +
+      '<td class="text-right">' + fmtMoney(w.avg) + '</td></tr>';
+  }
+}
+
+function renderPayments(data) {
+  var p = data.payments ? data.payments : {};
+  byId('pay-cash').innerText = fmtMoney(p.cash);
+  byId('pay-cards').innerText = fmtMoney(p.cards);
+  byId('pay-other').innerText = fmtMoney(p.other);
+
+  // ✅ Скидки: берём из payments.discounts / data.discounts / data.Скидки
+  var disc = p.discounts;
+  if (disc === undefined || disc === null) disc = data.discounts;
+  if (disc === undefined || disc === null) disc = data['Скидки'];
+  byId('pay-discounts').innerText = fmtMoney(disc);
+}
+
+function renderWithdrawals(data) {
+  var sec = byId('withdrawals-section');
+  var arr = data.expenses ? data.expenses : [];
+  if (!Array.isArray(arr)) arr = [];
+  var filtered = [];
+  var totalApproved = 0;
+  for (var i = 0; i < arr.length; i++) {
+    var e = arr[i];
+    var type = txt(e.type, '').toLowerCase();
+    if (type.indexOf('изъят') !== -1 || type.indexOf('инкассац') !== -1 || type.indexOf('касса') !== -1) {
+      filtered.push(e);
+      if (txt(e.status, '') === 'approved') totalApproved += num(e.amount, 0);
+    }
+  }
+  if (filtered.length === 0) {
+    sec.classList.add('hidden');
+    return;
+  }
+  sec.classList.remove('hidden');
+  byId('withdrawals-total').innerText = fmtMoney(totalApproved);
+  var ph = byId('withdrawals-placeholder');
+  if (ph) ph.classList.add('hidden');
+  var tbl = byId('withdrawals-table');
+  if (tbl) tbl.classList.remove('hidden');
+  var cont = byId('withdrawals-container');
+  cont.innerHTML = '';
+  for (var j = 0; j < filtered.length; j++) {
+    var e2 = filtered[j];
+    var st = txt(e2.status, 'pending');
+    var label = 'Ожидает';
+    var cls = 'pending';
+    if (st === 'approved') { label = 'Подтверждено'; cls = 'approved'; }
+    if (st === 'rejected') { label = 'Отклонено'; cls = 'rejected'; }
+    cont.innerHTML += '<tr><td>' + txt(e2.date, '–') + '</td>' +
+      '<td>' + txt(e2.category, '–') + '</td>' +
+      '<td class="text-right">' + fmtMoney(e2.amount) + '</td>' +
+      '<td><span class="expense-status ' + cls + '">' + label + '</span></td></tr>';
+  }
+}
+
+function renderExpenses(data) {
+  var sec = byId('expenses-section');
+  var arr = data.expenses ? data.expenses : [];
+  if (!Array.isArray(arr)) arr = [];
+  var filtered = [];
+  var op = 0, salary = 0;
+  for (var i = 0; i < arr.length; i++) {
+    var e = arr[i];
+    var type = txt(e.type, 'Расход').toLowerCase();
+    if (type.indexOf('изъят') !== -1 || type.indexOf('инкассац') !== -1 || type.indexOf('касса') !== -1) continue;
+    filtered.push(e);
+    var amount = num(e.amount, 0);
+    if (type.indexOf('зарплат') !== -1) salary += amount;
+    else op += amount;
+  }
+  if (filtered.length === 0) { sec.classList.add('hidden'); return; }sec.classList.remove('hidden');
+  var cont = byId('expenses-container');
+  cont.innerHTML = '';
+  for (var j = 0; j < filtered.length; j++) {
+    var e2 = filtered[j];
+    var type2 = txt(e2.type, 'Расход');
+    var amount2 = num(e2.amount, 0);
+    var st = txt(e2.status, 'pending');
+    var label = 'Ожидает';
+    var cls = 'pending';
+    if (st === 'approved') { label = 'Подтверждено'; cls = 'approved'; }
+    if (st === 'rejected') { label = 'Отклонено'; cls = 'rejected'; }
+    cont.innerHTML += '<tr><td>' + txt(e2.category, '–') + '</td>' +
+      '<td>' + type2 + '</td>' +
+      '<td class="text-right">' + fmtMoney(amount2) + '</td>' +
+      '<td><span class="expense-status ' + cls + '">' + label + '</span></td></tr>';
+  }
+  byId('expenses-summary').innerText = 'Операционные: ' + fmtMoney(op) + ' · Зарплата: ' + fmtMoney(salary);
+}
+
+function renderAI(data) {
+  // Погоду и отзывы не используем — блоки скрыты
+  var weatherEl = byId('weather-text');
+  if (weatherEl) weatherEl.innerText = '';
+
+  var ai = data.ai || '';
+  // Если приходят рекомендации по периодам — выбираем под текущий период
+  if (data.recommendations && typeof data.recommendations === 'object') {
+    var r = data.recommendations[CURRENT_PERIOD] || data.recommendations.day;
+    if (r) ai = r;
+  }
+  byId('ai-text').innerText = txt(ai, 'Нет данных от ИИ');
+}
+
+function renderReviews(data) {
+  // Отзывы отключены — блок скрыт
+  var sec = byId('reviews-section');
+  if (sec) sec.style.display = 'none';
+}
+
+function showHourDetails(h) {
+  if (h.revenue === undefined) {
+    alert('Детальные данные за час недоступны');
+    return;
+  }
+  byId('modal-hour-title').innerText = 'Детали за ' + txt(h.hour, '');
+  byId('modal-revenue').innerText = fmtMoney(h.revenue);
+  byId('modal-checks').innerText = num(h.checks, 0);
+  byId('modal-avg').innerText = fmtMoney(h.avg);
+  byId('modal-top-dish').innerText = txt(h.topDish, '–');
+  byId('hourModal').classList.add('active');
+}
+
+function showOrderDetails(order) {
+  if (!order) return;
+  byId('order-title').innerText = 'Заказ #' + txt(order.id, '');
+  byId('order-time').innerText = txt(order.time, '–');
+  byId('order-table').innerText = 'Стол ' + txt(order.table, '–');
+  byId('order-waiter').innerText = txt(order.waiter, '–');
+  var itemsEl = byId('order-items');
+  itemsEl.innerHTML = '';
+  var items = order.items ? order.items : [];
+  if (!Array.isArray(items)) items = [];
+  var total = 0;
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    var sum = num(it.sum, 0); total += sum;
+    itemsEl.innerHTML += '<div class="order-item">' +
+      '<span class="order-item-name">' + it.name + '</span>' +
+      '<span class="order-item-qty">' + num(it.qty, 0) + ' x ' + fmtMoney(it.price) + '</span>' +
+      '<span class="order-item-sum">' + fmtMoney(sum) + '</span>' +
+      '</div>';
+  }
+  if (items.length === 0) {
+    itemsEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem;">Состав заказа не загружен</div>';
+  }
+  byId('order-total').innerText = fmtMoney(total);
+  byId('orderModal').classList.add('active');
+}
+
+function downloadCSV() {
+  if (!CURRENT_AGG) { alert('Данных нет'); return; }
+  var d = CURRENT_AGG;
+  var lines = [];
+  lines.push('Период;' + CURRENT_PERIOD);
+  lines.push('Дата;' + txt(d.date, ''));
+  var kpi = d.kpi ? d.kpi : {};
+  lines.push('Выручка;' + num(kpi.revenue, 0));
+  lines.push('Чеки;' + num(kpi.checks, 0));
+  lines.push('Средний чек;' + num(kpi.avg_check, 0));
+  lines.push('Гости;' + num(kpi.guests, 0));
+  var p = d.payments ? d.payments : {};
+  lines.push('Наличные;' + num(p.cash, 0));
+  lines.push('Карты;' + num(p.cards, 0));
+  lines.push('Прочее;' + num(p.other, 0));
+  var disc = p.discounts !== undefined ? p.discounts : (d.discounts !== undefined ? d.discounts : d['Скидки']);
+  lines.push('Скидки;' + num(disc, 0));
+  lines.push('');
+  lines.push('Официант;Выручка;Чеки;Средний чек');
+  var w = d.waiters ? d.waiters : [];
+  if (Array.isArray(w)) {for (var i = 0; i < w.length; i++) {
+      lines.push(w[i].name + ';' + num(w[i].revenue, 0) + ';' + num(w[i].checks, 0) + ';' + num(w[i].avg, 0));
+    }
+  }
+  lines.push('');
+  lines.push('Категория;Блюдо;Порции;Выручка;Себестоимость;Маржа %');
+  if (d.menu) {
+    var types = ['kitchen', 'bar'];
+    for (var t = 0; t < types.length; t++) {
+      var cats = d.menu[types[t]];
+      if (Array.isArray(cats)) {
+        for (var c = 0; c < cats.length; c++) {
+          var ds = cats[c].dishes ? cats[c].dishes : [];
+          if (Array.isArray(ds)) {
+            for (var j = 0; j < ds.length; j++) {
+              lines.push(cats[c].name + ';' + ds[j].name + ';' + num(ds[j].portions, 0) + ';' +
+                num(ds[j].revenue, 0) + ';' + num(ds[j].cost, 0) + ';' + num(ds[j].margin, 0));
+            }
+          }
+        }
+      }
+    }
+  }
+  var csv = '\uFEFF' + lines.join('\n');
+  var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'omut_report_' + CURRENT_PERIOD + '_' + txt(d.date, 'day') + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+(function attach() {
+  var overlays = document.querySelectorAll('.modal-overlay');
+  for (var i = 0; i < overlays.length; i++) {
+    overlays[i].addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('active');
+    });
+  }
+})();
+
+async function loadData() {
+  try {
+    hideError();
+    byId('loading').classList.remove('hidden');
+    var url = getSourceUrl();
+    var res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    var json = await res.json();
+    HISTORY = extractList(json);
+
+    if (!HISTORY.length) {
+      showError('Нет данных в ответе.');
+      return;
+    }
+
+    // Выбор даты по умолчанию: последняя доступная
+    var dates = HISTORY.map(function(x) { return x.date; }).sort();
+    if (!CURRENT_DATE_SELECTED) {
+      CURRENT_DATE_SELECTED = dates[dates.length - 1];
+    }
+    // Если выбранной даты нет — берём последнюю
+    if (!HISTORY.some(function(x) { return x.date === CURRENT_DATE_SELECTED; })) {
+      CURRENT_DATE_SELECTED = dates[dates.length - 1];
+    }
+    byId('calendarBtn').textContent = CURRENT_DATE_SELECTED || 'Выбрать дату ▾';
+
+    CURRENT_AGG = HISTORY.filter(function(x) { return x.date === CURRENT_DATE_SELECTED; })[0] || HISTORY[HISTORY.length - 1];
+
+    byId('loading').classList.add('hidden');
+    byId('content').classList.remove('hidden');
+    render();
+  } catch (e) {
+    showError('Не удалось загрузить данные: ' + e.message);
+  }
+}
+
+loadData();
+</script>
+</body>
+</html>
